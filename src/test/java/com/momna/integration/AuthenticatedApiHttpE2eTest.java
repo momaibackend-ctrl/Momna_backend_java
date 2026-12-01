@@ -756,7 +756,7 @@ class AuthenticatedApiHttpE2eTest {
         var state=json.readTree(started.body());
         String root="/api/v1/flow-instances/"+state.path("instanceId").asText();
         int version=state.path("definitionVersion").asInt();
-        assertEquals(2,version);
+        assertEquals(3,version,"router v3 (MOMNA-1361) asks the birth year only");
         var codes=java.util.Map.of(
             "onboarding.router.menarche_status","more_than_two_years",
             "onboarding.router.current_situation","recent_birth");
@@ -965,16 +965,17 @@ class AuthenticatedApiHttpE2eTest {
             json.readTree(me.body()).path("birthYear").asInt(),me.body());
         assertFalse(json.readTree(persisted.body()).path("answers").has("onboarding.menarche.sex_active"),
             "no 18+ question for a 13-year-old");
+        // Check-in must use the period confirmed by the router, not CYCLE.
+        // The router's confirmation created the profile with the birth year; localize that profile.
+        var profile=userProfiles.findById(userId).orElseGet(()->new UserProfileEntity(userId,Instant.now()));
+        profile.updateLocalization("en","en-US","US","UTC",Instant.now());
+        userProfiles.saveAndFlush(profile);
         var calendarSettings=get("/api/v1/medical-safety/calendar/settings",token);
         assertEquals(200,calendarSettings.statusCode(),calendarSettings.body());
         assertFalse(json.readTree(calendarSettings.body()).path("afterSexToggle").asBoolean(),calendarSettings.body());
         var teenSignal=postWithKey("/api/v1/medical-safety/calendar/signals",
             json.createObjectNode().put("signal","POSTCOITAL_BLEED").toString(),token,"teen-cal-"+UUID.randomUUID());
         assertEquals(422,teenSignal.statusCode(),teenSignal.body());
-        // Check-in must use the period confirmed by the router, not CYCLE.
-        var profile=new UserProfileEntity(userId,Instant.now());
-        profile.updateLocalization("en","en-US","US","UTC",Instant.now());
-        userProfiles.saveAndFlush(profile);
         var today=get("/api/v1/check-in/today",token);
         assertEquals(200,today.statusCode(),today.body());
         assertEquals("MENARCHE",json.readTree(today.body())

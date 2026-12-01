@@ -43,10 +43,14 @@ public record FlowAnswerSpec(
     BigDecimal maximum,
     Integer minDaysFromNow,
     Integer maxDaysFromNow,
-    String earliest
+    String earliest,
+    /** A NUMBER must be whole (a year). */
+    boolean integer,
+    /** A NUMBER must not be after the current year (a birth year, MOMNA-1361). */
+    boolean maximumCurrentYear
 ) {
     public static final FlowAnswerSpec UNKNOWN = new FlowAnswerSpec(null, null, null, null, null, null, false, null,
-        null, null, null, null, null, null);
+        null, null, null, null, null, null, false, false);
 
     @SuppressWarnings("unchecked")
     public static FlowAnswerSpec of(String dataType, Map<String, Object> schema) {
@@ -67,7 +71,9 @@ public record FlowAnswerSpec(
             decimal(schema.get("maximum")),
             schema.get("minDaysFromNow") instanceof Number n ? n.intValue() : null,
             schema.get("maxDaysFromNow") instanceof Number n ? n.intValue() : null,
-            schema.get("earliest") instanceof String s ? s : null);
+            schema.get("earliest") instanceof String s ? s : null,
+            Boolean.TRUE.equals(schema.get("integer")),
+            Boolean.TRUE.equals(schema.get("maximumCurrentYear")));
     }
 
     /** Throws {@code VALIDATION} when the answer is not one this field accepts. */
@@ -168,6 +174,10 @@ public record FlowAnswerSpec(
         }
         if (minimum != null && number.compareTo(minimum) < 0) throw invalid("number out of range");
         if (maximum != null && number.compareTo(maximum) > 0) throw invalid("number out of range");
+        if (integer && number.stripTrailingZeros().scale() > 0) throw invalid("a whole number is required");
+        if (maximumCurrentYear && number.compareTo(BigDecimal.valueOf(LocalDate.now(ZoneOffset.UTC).getYear())) > 0) {
+            throw invalid("number out of range");
+        }
     }
 
     /** A whole-question answer stands alone. */

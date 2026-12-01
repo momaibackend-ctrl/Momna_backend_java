@@ -22,6 +22,10 @@ public class UserProfileEntity {
     @Column(name = "birth_date")
     private LocalDate birthDate;
 
+    /** Only the year is collected (MOMNA-1361); the full date stays for older records. */
+    @Column(name = "birth_year")
+    private Integer birthYear;
+
     @Column(name = "preferred_language")
     private String preferredLanguage;
 
@@ -66,6 +70,7 @@ public class UserProfileEntity {
     public String getUserId() { return userId; }
     public String getDisplayName() { return displayName; }
     public LocalDate getBirthDate() { return birthDate; }
+    public Integer getBirthYear() { return birthYear; }
     public String getPreferredLanguage() { return preferredLanguage; }
     public String getLocale() { return locale; }
     public String getCountryRegion() { return countryRegion; }
@@ -85,6 +90,11 @@ public class UserProfileEntity {
         this.measurementSystem = measurementSystem;
         this.unitPreferences = new HashMap<>(unitPreferences);
         this.notificationPreferences = new HashMap<>(notificationPreferences);
+        this.updatedAt = now;
+    }
+
+    public void recordBirthYear(Integer birthYear, Instant now) {
+        this.birthYear = birthYear;
         this.updatedAt = now;
     }
 

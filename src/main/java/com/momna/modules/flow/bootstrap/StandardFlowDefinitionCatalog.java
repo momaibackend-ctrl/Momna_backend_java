@@ -22,10 +22,12 @@ public final class StandardFlowDefinitionCatalog {
     }
 
     private static Spec router() {
-        return spec("lifecycle-router", 2, FlowType.LIFECYCLE_ROUTER, null, "LIFECYCLE_ROUTE", List.of(
+        // v3 (Product decision 01.12.2026, MOMNA-1361): «When were you born?» asks only the year, on a wheel;
+        // «Prefer not to answer» is the skip. The year gives the one age rule (BirthYearPolicy).
+        return spec("lifecycle-router", 3, FlowType.LIFECYCLE_ROUTER, null, "LIFECYCLE_ROUTE", List.of(
             step("display_name", "profile.display_name", false, true),
             step("country", "profile.country_region", false, true),
-            step("birth_date", "profile.birth_date", false, true),
+            step("birth_year", "profile.birth_year", false, true),
             step("menarche_status", "onboarding.router.menarche_status", true, true),
             step("current_situation", "onboarding.router.current_situation", true, true,
                 in("onboarding.router.menarche_status", "more_than_two_years", "prefer_not_to_say")),

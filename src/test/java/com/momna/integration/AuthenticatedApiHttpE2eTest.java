@@ -958,6 +958,19 @@ class AuthenticatedApiHttpE2eTest {
         var lifecycle=get("/api/v1/me/lifecycle",token);
         assertEquals(200,lifecycle.statusCode(),lifecycle.body());
         assertTrue(lifecycle.body().contains("MENARCHE"),lifecycle.body());
+        // MOMNA-1361: the router's birth year (13) is in the profile; nothing 18+ is asked or shown.
+        var me=get("/api/v1/me/profile",token);
+        assertEquals(200,me.statusCode(),me.body());
+        assertEquals(java.time.LocalDate.now(ZoneOffset.UTC).getYear()-13,
+            json.readTree(me.body()).path("birthYear").asInt(),me.body());
+        assertFalse(json.readTree(persisted.body()).path("answers").has("onboarding.menarche.sex_active"),
+            "no 18+ question for a 13-year-old");
+        var calendarSettings=get("/api/v1/medical-safety/calendar/settings",token);
+        assertEquals(200,calendarSettings.statusCode(),calendarSettings.body());
+        assertFalse(json.readTree(calendarSettings.body()).path("afterSexToggle").asBoolean(),calendarSettings.body());
+        var teenSignal=postWithKey("/api/v1/medical-safety/calendar/signals",
+            json.createObjectNode().put("signal","POSTCOITAL_BLEED").toString(),token,"teen-cal-"+UUID.randomUUID());
+        assertEquals(422,teenSignal.statusCode(),teenSignal.body());
         // Check-in must use the period confirmed by the router, not CYCLE.
         var profile=new UserProfileEntity(userId,Instant.now());
         profile.updateLocalization("en","en-US","US","UTC",Instant.now());
@@ -1765,7 +1778,10 @@ class AuthenticatedApiHttpE2eTest {
                 : field.endsWith("birth_date") ? today.minusDays(30) : today;
             value.put("kind","DATE").put("value",date.toString());
         } else if ("NUMBER".equals(type)) {
-            value.put("kind","NUMBER").put("value",1);
+            // Router v3 (MOMNA-1361): the birth year of a 13-year-old.
+            int number=step.path("fieldId").asText().equals("profile.birth_year")
+                ? java.time.LocalDate.now(java.time.ZoneOffset.UTC).getYear()-13 : 1;
+            value.put("kind","NUMBER").put("value",number);
         } else if ("TEXT".equals(type)) {
             String field=step.path("fieldId").asText();
             value.put("kind","TEXT").put("value",field.equals("profile.country_region") ? "US" : "text");

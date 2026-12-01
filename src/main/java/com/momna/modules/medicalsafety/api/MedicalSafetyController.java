@@ -63,6 +63,12 @@ public class MedicalSafetyController {
             Boolean.TRUE.equals(request.unknown()), key);
     }
 
+    /** The calendar's safety settings: whether the bleeding entry shows the «After sex» toggle (MOMNA-1361). */
+    @GetMapping("/calendar/settings")
+    public MedicalSafetyApplicationService.CalendarSettings calendarSettings(Authentication auth) {
+        return safety.calendarSettings(actor(auth).userId());
+    }
+
     /** An explicit signal of a saved calendar entry. */
     @PostMapping("/calendar/signals")
     public StepView calendarSignal(Authentication auth, @RequestHeader("Idempotency-Key") String key,

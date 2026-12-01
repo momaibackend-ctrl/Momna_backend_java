@@ -4,6 +4,7 @@ import com.momna.core.fields.application.CanonicalFieldRegistryService;
 import com.momna.modules.lifecycle.application.LifecycleCommandService;
 import com.momna.modules.lifecycle.application.LifecycleQueryService;
 import com.momna.modules.lifecycle.domain.LifecyclePeriod;
+import com.momna.modules.profile.application.ProfileService;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -19,17 +20,20 @@ public class RouterConfirmationService {
     private final LifecycleQueryService lifecycleQuery;
     private final LifecycleCommandService lifecycleCommands;
     private final CanonicalFieldRegistryService fields;
+    private final ProfileService profiles;
 
     public RouterConfirmationService(
         UniversalFlowService flows,
         LifecycleQueryService lifecycleQuery,
         LifecycleCommandService lifecycleCommands,
-        CanonicalFieldRegistryService fields
+        CanonicalFieldRegistryService fields,
+        ProfileService profiles
     ) {
         this.flows = flows;
         this.lifecycleQuery = lifecycleQuery;
         this.lifecycleCommands = lifecycleCommands;
         this.fields = fields;
+        this.profiles = profiles;
     }
 
     @Transactional
@@ -74,6 +78,10 @@ public class RouterConfirmationService {
                 transitionScopeId
             )
         );
+
+        // Identity fields belong to the profile (CORE-BE-05): the router hands its birth year over on
+        // confirmation (MOMNA-1361). A declined answer clears it, so nothing 18+ is shown.
+        profiles.recordBirthYear(userId, BirthYearAnswers.year(result.answers(), ""));
 
         var current = lifecycleQuery.current(
             userId,

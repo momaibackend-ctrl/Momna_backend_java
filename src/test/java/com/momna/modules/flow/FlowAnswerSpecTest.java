@@ -123,4 +123,18 @@ class FlowAnswerSpecTest {
         assertFalse(status.blocksCompletion(answer("confirmed_by_doctor")));
         assertFalse(PARTNER.blocksCompletion(answer("one_steady")));
     }
+
+    /** MOMNA-1361: the router's birth year is a whole year from 1900 to the current year. */
+    @Test
+    void aBirthYearIsAWholeYearUpToTheCurrentOne() {
+        var year = FlowAnswerSpec.of("NUMBER", Map.of("minimum", 1900, "integer", true, "maximumCurrentYear", true));
+        int current = LocalDate.now(ZoneOffset.UTC).getYear();
+        year.validate(answer(1990));
+        year.validate(answer(current));
+        year.validate(answer(1900));
+        rejected(year, answer(current + 1));
+        rejected(year, answer(1899));
+        rejected(year, answer(1990.5));
+        rejected(year, answer("nineteen ninety"));
+    }
 }

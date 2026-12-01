@@ -9377,10 +9377,16 @@
           "screenId": "156:8533",
           "screenName": "[Onboarding] Age screen",
           "title": "When were you born?",
-          "fieldId": "profile.birth_date",
-          "dataType": "DATE",
-          "answer": "DATE",
-          "conditional": false
+          "fieldId": "profile.birth_year",
+          "dataType": "NUMBER",
+          "answer": "NUMBER",
+          "conditional": false,
+          "range": {
+            "minimum": 1900,
+            "maximum": "current year",
+            "integer": true
+          },
+          "note": "A wheel of years only (Product decision 01.12.2026, MOMNA-1361). «Prefer not to answer» is the skip, not a value."
         },
         {
           "screenId": "156:8726",

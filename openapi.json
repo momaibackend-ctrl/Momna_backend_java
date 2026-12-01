@@ -2007,6 +2007,11 @@
             "type": "string",
             "format": "date"
           },
+          "birthYear": {
+            "type": "integer",
+            "minimum": 1900,
+            "description": "The birth year from the onboarding router (MOMNA-1361); null when declined. Age rule: birthYear + 19 <= current year means 18 is certain."
+          },
           "preferredLanguage": {
             "type": "string"
           },

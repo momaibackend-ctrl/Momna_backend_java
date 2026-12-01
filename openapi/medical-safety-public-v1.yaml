@@ -88,10 +88,24 @@ paths:
         '404': { description: 'SAFETY_ROUTE_NOT_FOUND: an unknown route, or one this user has not started' }
         '409': { description: 'SAFETY_FACT_NOT_CURRENT or SAFETY_ROUTE_NOT_CURRENT' }
         '422': { description: SAFETY_VALUE_INVALID }
+  /api/v1/medical-safety/calendar/settings:
+    get:
+      operationId: getCalendarSafetySettings
+      description: 'Whether the calendar bleeding entry shows the «After sex» toggle (MOMNA-1361). true only in menarche, cycle, planning and perimenopause, and only when the profile birth year makes 18 certain (birthYear + 19 <= current year). No birth year gives false. Without true the app shows no toggle.'
+      responses:
+        '200':
+          description: The calendar safety settings
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [afterSexToggle]
+                properties:
+                  afterSexToggle: { type: boolean }
   /api/v1/medical-safety/calendar/signals:
     post:
       operationId: recordCalendarSafetySignal
-      description: An explicit signal of a saved calendar entry. POSTCOITAL_BLEED (menarche, cycle, planning, perimenopause), BLEEDING_RECORDED (menopause), PREGNANCY_VAGINAL_BLEED (pregnancy). No daily questions; incomplete history is never NO.
+      description: An explicit signal of a saved calendar entry. POSTCOITAL_BLEED (menarche, cycle, planning, perimenopause; only when GET /calendar/settings gives afterSexToggle true), BLEEDING_RECORDED (menopause), PREGNANCY_VAGINAL_BLEED (pregnancy). No daily questions; incomplete history is never NO.
       parameters:
         - $ref: '#/components/parameters/IdempotencyKey'
       requestBody:
@@ -105,7 +119,7 @@ paths:
                 signal: { type: string, enum: [POSTCOITAL_BLEED, BLEEDING_RECORDED, PREGNANCY_VAGINAL_BLEED] }
       responses:
         '200': { $ref: '#/components/responses/Step' }
-        '422': { description: 'SAFETY_SIGNAL_NOT_APPLICABLE in the user''s period' }
+        '422': { description: 'SAFETY_SIGNAL_NOT_APPLICABLE in the user''s period, or POSTCOITAL_BLEED without afterSexToggle' }
   /api/v1/medical-safety/wb1:
     get:
       operationId: getWellbeingCard

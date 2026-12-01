@@ -372,6 +372,10 @@ public class UniversalFlowService {
                 values.put("transition:" + value.getFieldId(), value.getTypedValue());
             }
         }
+        // 18+ steps (numberGte("context:age", "18")) open only on the certain age from the router's year.
+        var age = BirthYearAnswers.ageContext(values,
+            com.momna.modules.profile.application.BirthYearPolicy.currentYear(clock));
+        if (age != null) values.put(BirthYearAnswers.AGE_CONTEXT, age);
         for (var answer : answers.findByInstanceIdAndActiveTrueOrderByAnsweredAtAscAnswerIdAsc(instanceId)) {
             if (answer.getAnswerStatus() == FlowAnswerStatus.ANSWERED && answer.getPayload() != null) {
                 values.put(answer.getFieldId(), answer.getPayload());

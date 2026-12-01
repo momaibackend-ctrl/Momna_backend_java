@@ -83,6 +83,34 @@ public class ProfileService {
         return saved;
     }
 
+    /**
+     * The birth year from the onboarding router (MOMNA-1361), recorded when the router is confirmed. A declined
+     * answer clears it. Only a year from {@value BirthYearPolicy#EARLIEST} to the current year is kept.
+     */
+    @Transactional
+    public void recordBirthYear(String userId, Integer birthYear) {
+        var year = BirthYearPolicy.valid(birthYear, BirthYearPolicy.currentYear(clock)) ? birthYear : null;
+        var profile = ensureProfile(userId);
+        if (java.util.Objects.equals(profile.getBirthYear(), year)) return;
+        var now = clock.instant();
+        profile.recordBirthYear(year, now);
+        var saved = profiles.saveAndFlush(profile);
+        publishProfileChanged(userId, "birth-year", saved.getVersion(), now);
+    }
+
+    /** The recorded birth year, or {@code null}. */
+    @Transactional(readOnly = true)
+    public Integer birthYear(String userId) {
+        requireUserId(userId);
+        return profiles.findById(userId).map(UserProfileEntity::getBirthYear).orElse(null);
+    }
+
+    /** {@code birthYear + 19 <= current year} (MOMNA-1361): 18 is certain. */
+    @Transactional(readOnly = true)
+    public boolean certainlyAdult(String userId) {
+        return BirthYearPolicy.certainlyAdult(birthYear(userId), BirthYearPolicy.currentYear(clock));
+    }
+
     @Transactional(readOnly = true)
     public java.util.List<ConsentRecordEntity> listConsents(String userId) {
         requireUserId(userId);

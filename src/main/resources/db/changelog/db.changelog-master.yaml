@@ -252,3 +252,12 @@ databaseChangeLog:
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
+  - changeSet:
+      id: momna-profile-birth-year-v42
+      author: migration
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V42__profile_birth_year.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false

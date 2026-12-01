@@ -8,6 +8,8 @@ import com.momna.modules.medicalsafety.infrastructure.MedicalSafetyIdempotencyId
 import com.momna.modules.medicalsafety.infrastructure.MedicalSafetyIdempotencyRepository;
 import com.momna.modules.myday.application.MyDayOnboardingFactsPort;
 import com.momna.modules.myday.application.template.MyDayFacts.OnboardingFact;
+import com.momna.modules.profile.application.BirthYearPolicy;
+import com.momna.modules.profile.application.ProfileService;
 import com.momna.platform.safety.MedicalSafetyCatalog;
 import com.momna.platform.safety.MedicalSafetyEr0Catalog;
 import com.momna.platform.safety.MedicalSafetyException;
@@ -43,6 +45,16 @@ public class MedicalSafetyApplicationService {
     /** A global action's result: the route step (null when WB1 just closes) and the joined Check-in session. */
     public record StepView(MedicalStep step, String checkinSessionId) {}
 
+    /**
+     * The calendar's safety settings (MOMNA-1361): whether the bleeding entry shows the «After sex» toggle.
+     * Without the flag the app shows no toggle.
+     */
+    public record CalendarSettings(boolean afterSexToggle) {}
+
+    /** The periods whose bleeding entry has the «After sex» mark (catalog §12). */
+    static final Set<String> AFTER_SEX_PERIODS = Set.of("MENARCHE", "CYCLE", "PLANNING", "PERIMENOPAUSE");
+    static final String POSTCOITAL_BLEED = "POSTCOITAL_BLEED";
+
     /** The WB1 card: whether to show it now, and its texts. */
     public record Wb1View(String catalogVersion, boolean show, boolean alreadyAnswered, String answer,
         Map<String, Object> screen) {}
@@ -55,12 +67,14 @@ public class MedicalSafetyApplicationService {
     private final ObjectProvider<MyDayOnboardingFactsPort> onboarding;
     private final MedicalSafetyIdempotencyRepository idempotency;
     private final ObjectMapper json;
+    private final ProfileService profiles;
     private final Clock clock = Clock.systemUTC();
 
     public MedicalSafetyApplicationService(MedicalSafetyFlowService flow, MedicalSafetyCatalog catalog,
         MedicalSafetyEr0Catalog er0, CheckinDayContextService contexts, ObjectProvider<CheckinApplicationService> checkin,
         ObjectProvider<MyDayOnboardingFactsPort> onboarding, MedicalSafetyIdempotencyRepository idempotency,
-        ObjectMapper json) {
+        ObjectMapper json, ProfileService profiles) {
+        this.profiles = profiles;
         this.flow = flow;
         this.catalog = catalog;
         this.er0 = er0;
@@ -124,8 +138,24 @@ public class MedicalSafetyApplicationService {
 
     @Transactional
     public StepView calendarSignal(String userId, String signal, String key) {
+        // The «After sex» mark is accepted on the same rule that shows its toggle (MOMNA-1361).
+        if (POSTCOITAL_BLEED.equals(signal) && !calendarSettings(userId).afterSexToggle()) {
+            throw new MedicalSafetyException("SAFETY_SIGNAL_NOT_APPLICABLE", "Calendar signal is not applicable");
+        }
         return idempotent(userId, "calendar-signal", key, String.valueOf(signal),
             () -> flow.calendarSignal(userId, period(userId), signal));
+    }
+
+    /** Whether the bleeding entry shows the «After sex» toggle: its periods only, and 18 certain by birth year. */
+    @Transactional(readOnly = true)
+    public CalendarSettings calendarSettings(String userId) {
+        return new CalendarSettings(afterSexToggle(period(userId), profiles.birthYear(userId),
+            BirthYearPolicy.currentYear(clock)));
+    }
+
+    static boolean afterSexToggle(String period, Integer birthYear, int currentYear) {
+        return period != null && AFTER_SEX_PERIODS.contains(period)
+            && BirthYearPolicy.certainlyAdult(birthYear, currentYear);
     }
 
     @Transactional(readOnly = true)

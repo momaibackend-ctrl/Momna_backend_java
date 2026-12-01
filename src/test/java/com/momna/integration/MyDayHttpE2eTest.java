@@ -528,6 +528,17 @@ class MyDayHttpE2eTest {
     @Test
     void aCalendarSignalDecidesInItsPeriodOnly() throws Exception {
         var user = user(LifecyclePeriod.CYCLE, "safety-calendar");
+        // MOMNA-1361: no birth year, no «After sex» toggle, and the server refuses its signal.
+        assertFalse(json.readTree(get("/api/v1/medical-safety/calendar/settings", user.token()).body())
+            .path("afterSexToggle").asBoolean());
+        var refused = postWithKey("/api/v1/medical-safety/calendar/signals",
+            json.createObjectNode().put("signal", "POSTCOITAL_BLEED").toString(), user, "cal-" + UUID.randomUUID());
+        assertEquals(422, refused.statusCode(), refused.body());
+        // 18 certain by birth year: year + 19 <= current year.
+        jdbc.update("UPDATE momna.user_profiles SET birth_year = ? WHERE user_id = ?",
+            java.time.LocalDate.now(java.time.ZoneOffset.UTC).getYear() - 19, user.userId());
+        assertTrue(json.readTree(get("/api/v1/medical-safety/calendar/settings", user.token()).body())
+            .path("afterSexToggle").asBoolean());
         var signal = postWithKey("/api/v1/medical-safety/calendar/signals",
             json.createObjectNode().put("signal", "POSTCOITAL_BLEED").toString(), user, "cal-" + UUID.randomUUID());
         assertEquals(200, signal.statusCode(), signal.body());

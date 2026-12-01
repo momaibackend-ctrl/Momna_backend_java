@@ -280,7 +280,7 @@ The router's codes are in the field registry (V17) and are checked like any othe
 |---|---|---|
 | What is your name? | `profile.display_name` | text, up to 60 characters |
 | Where are you from? | `profile.country_region` | two capital letters, for example `US` |
-| When were you born? | `profile.birth_date` | date |
+| When were you born? | `profile.birth_year` | the year only, a wheel: `{"kind":"NUMBER","value":1990}`, 1900 to the current year; «Prefer not to answer» is the skip (router v3, MOMNA-1361). The server keeps the year in the profile and alone decides what is 18+ |
 | Have you gotten your first period yet? | `onboarding.router.menarche_status` | No, not yet → `not_started`; Yes, very recently → `very_recent`; Yes, within the past two years → `within_two_years`; Yes, more than two years ago → `more_than_two_years`; I think so, but I'm not sure → `unsure`; *server only:* `prefer_not_to_say` |
 | Which option fits you best right now? | `onboarding.router.current_situation` | I'm pregnant → `pregnant`; I might be pregnant… → `possible_pregnancy`; I gave birth less than a year ago → `recent_birth`; I'm preparing for pregnancy… → `planning`; I track my cycle… → `cycle_tracking`; My periods have changed… → `cycle_changing`; I have not had a period for 12 months… → `no_periods_12m`; I'm not sure which option fits me → `unsure`; *server only:* `prefer_not_to_say` |
 | What do you currently know about the pregnancy? | `onboarding.router.pregnancy_status` | A healthcare professional has confirmed it → `confirmed_by_doctor`; I had a positive pregnancy test… → `test_positive`; Pregnancy is possible… → `only_possible`; I selected this by mistake, I'm not pregnant → `not_pregnant` (see below); *server only:* `prefer_not_to_say` |

@@ -92,6 +92,12 @@ same key and request replays the stored response. The lifecycle period is always
   - `PREGNANCY_VAGINAL_BLEED` → R9.
 
   There are no daily questions, and missing history is never NO.
+- **The «After sex» toggle (MOMNA-1361, Product decision 01.12.2026).** `GET /calendar/settings` gives
+  `afterSexToggle`. It is true only in menarche, cycle, planning and perimenopause, and only when the
+  profile birth year makes 18 certain: `birthYear + 19 <= current year`. Without a birth year it is false.
+  The app shows the toggle only on true, and `POSTCOITAL_BLEED` is refused (422 `SAFETY_SIGNAL_NOT_APPLICABLE`)
+  on the same rule. The year comes from the router's «When were you born?» (router v3, year only), recorded in
+  the profile when the router is confirmed; the same rule opens the onboarding's 18+ questions.
 - **A shared run.** A global entry on a route whose question is open in a Check-in session joins that session's
   run, so one run and one decision. The response names `checkinSessionId`, and the session's decision is
   updated.

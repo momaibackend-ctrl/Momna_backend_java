@@ -112,6 +112,7 @@ public class ProfileController {
         return new ProfileResponse(
             value.getDisplayName(),
             value.getBirthDate() == null ? null : value.getBirthDate().toString(),
+            value.getBirthYear(),
             value.getPreferredLanguage(),
             value.getLocale(),
             value.getCountryRegion(),
@@ -161,6 +162,8 @@ public class ProfileController {
     public record ProfileResponse(
         String displayName,
         String birthDate,
+        /** The birth year from the onboarding router (MOMNA-1361), or null. */
+        Integer birthYear,
         String preferredLanguage,
         String locale,
         String countryRegion,

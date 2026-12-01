@@ -112,7 +112,7 @@ class StandardFlowDefinitionCatalogTest {
     void routerVersionTwoSendsARecentBirthStraightToPostpartum() {
         var router = StandardFlowDefinitionCatalog.all().stream()
             .filter(x -> x.key().equals("lifecycle-router")).findFirst().orElseThrow();
-        assertEquals(2, router.version());
+        assertTrue(router.version() >= 2, "v2 dropped the time range; v3 (MOMNA-1361) asks the birth year only");
         var fields = ((java.util.List<?>) router.definitionJson().get("steps")).stream()
             .map(x -> String.valueOf(((java.util.Map<?, ?>) x).get("fieldId"))).toList();
         assertFalse(fields.contains("onboarding.router.postpartum_time_range"));

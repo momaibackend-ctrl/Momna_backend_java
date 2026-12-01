@@ -102,9 +102,9 @@ Coverage on `b694686` (number of tests):
 
 | Area | Tests |
 |---|---|
-| Core | `ErrorEnvelopeTest`, `ApiContractParityTest`, `CompleteApiOperationParityTest`, `LiquibaseMigrationInventoryTest`, `BirthYearPolicyPropertyTest`, plus E2E sign-in/refresh/reuse and profile/consent/billing |
+| Core | 12 unit/contract (`ErrorEnvelopeTest`, `ApiContractParityTest`, `CompleteApiOperationParityTest`, `LiquibaseMigrationInventoryTest`, `BirthYearPolicyPropertyTest`) + 2 HTTP E2E (sign-in/refresh/reuse; profile/consent/billing) |
 | Onboarding | 31 unit/contract (`FlowAnswerSpecTest`, `StandardFlowDefinitionCatalogTest`, `FlowConditionEvaluatorTest`, Kotlin parity, mapping contract, `BirthYearAnswersTest`) + 15 HTTP E2E (router, all seven onboardings, skip/back/change, replay, stale revision, invalidation) |
-| Check-in and safety | 38 Check-in (state properties, scoring, definitions, texts, route catalog) + 78 safety (resolver, flow service, global entries, route state, R18 v2.3, catalog, properties) + 9 HTTP E2E |
+| Check-in and safety | 38 Check-in (state properties, scoring, definitions, texts, route catalog) + 78 safety (resolver, flow service, global entries, route state, R18 v2.3, catalog, properties) + 10 HTTP E2E |
 | My Day | 63 unit/property (template key, overlays, plan rules, parser, prompts, LLM source, provider adapter, materialization) + 19 HTTP E2E (Check-in → My Day, safety → My Day, generation) |
 
 Property-based tests (jqwik) cover:

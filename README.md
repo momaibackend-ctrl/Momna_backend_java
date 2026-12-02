@@ -49,6 +49,10 @@ docker build -t momna-backend-java .
 docker run --rm -p 8080:8080 --env-file .env momna-backend-java
 ```
 
+## Handoff
+
+The current state, migrations, tests, what the calendar must provide and the Product decisions to keep: `docs/handoff/backend-handoff-2026-12.md`.
+
 ## API contracts
 
 The source contracts are preserved at:
@@ -60,7 +64,7 @@ CI includes a reflection-based contract gate that verifies every path in both Op
 
 ## Database migrations
 
-All canonical migrations `V1` through `V30` are preserved under:
+All canonical migrations `V1` through `V42` are preserved under:
 
 `src/main/resources/db/liquibase/sql`
 

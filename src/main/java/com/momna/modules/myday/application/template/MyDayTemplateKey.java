@@ -31,9 +31,14 @@ public record MyDayTemplateKey(
     List<String> overlayKeys,
     String userLanguage,
     String tone,
-    Versions versions
+    Versions versions,
+    /**
+     * v3 (prompts v1.3, Product decision 02.12.2026): true when Morning(D) or Evening(D-1) took part in the day,
+     * the same rule as the «Personal» badge. The brief's checkin section is allowed only then.
+     */
+    boolean checkinUsed
 ) {
-    public static final String KEY_VERSION = "myday.template-key.v2";
+    public static final String KEY_VERSION = "myday.template-key.v3";
     public static final String PURPOSE = "MY_DAY";
     public static final Set<String> LIFE_MODES = Set.of("teen_menarche", "adult_cycle", "planning", "pregnancy",
         "postpartum", "perimenopause", "menopause");
@@ -46,13 +51,15 @@ public record MyDayTemplateKey(
     private static final Pattern PHASE_CODE = Pattern.compile("[a-z][a-z0-9_]{0,39}");
     private static final Pattern VERSION = Pattern.compile("[A-Za-z0-9_.:-]{1,64}");
 
-    /** v1.2 = v1.1 + the tone input + one medical rule for every period (Product decision 25.11.2026). */
-    public static final String PROMPTS_VERSION = "myday.prompts.v1.2";
+    /** v1.3 = v1.2 + checkin_used + TODAY BRIEF RULES + today_brief (Product decision 02.12.2026). */
+    public static final String PROMPTS_VERSION = "myday.prompts.v1.3";
+    /** The output validator of v1.3: the 9 cards and the brief. */
+    public static final String VALIDATOR_VERSION = "MY_DAY_PLAN_V2";
 
     public record Versions(String prompts, String validator, String overlayAdapter, String calendarFacts,
                            String contentRules) {
         public static Versions current() {
-            return new Versions(PROMPTS_VERSION, "MY_DAY_CARDS_V1", MyDayOverlayAdapter.VERSION,
+            return new Versions(PROMPTS_VERSION, VALIDATOR_VERSION, MyDayOverlayAdapter.VERSION,
                 MyDayCalendarFacts.VERSION + ":" + MyDayCalendarFacts.PHASE_CODE_VERSION, "myday.content-rules.v1");
         }
 
@@ -63,6 +70,14 @@ public record MyDayTemplateKey(
                 }
             }
         }
+    }
+
+    /** A day without a Check-in. */
+    public MyDayTemplateKey(String lifeMode, int dayNumber, String cycleState, String phaseCode, Integer weekNumber,
+                            String trimester, List<String> overlayKeys, String userLanguage, String tone,
+                            Versions versions) {
+        this(lifeMode, dayNumber, cycleState, phaseCode, weekNumber, trimester, overlayKeys, userLanguage, tone,
+            versions, false);
     }
 
     public MyDayTemplateKey {
@@ -111,6 +126,7 @@ public record MyDayTemplateKey(
             "overlay_keys=" + String.join(",", overlayKeys),
             "user_language=" + userLanguage,
             "tone=" + (tone == null ? "null" : tone),
+            "checkin_used=" + checkinUsed,
             "prompts=" + versions.prompts(),
             "validator=" + versions.validator(),
             "overlay_adapter=" + versions.overlayAdapter(),
@@ -130,6 +146,7 @@ public record MyDayTemplateKey(
         out.put("overlay_keys", overlayKeys);
         out.put("user_language", userLanguage);
         out.put("tone", tone);
+        out.put("checkin_used", checkinUsed);
         return Collections.unmodifiableMap(out);
     }
 

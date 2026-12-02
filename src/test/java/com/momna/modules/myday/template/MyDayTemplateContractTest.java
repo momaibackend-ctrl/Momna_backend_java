@@ -34,13 +34,13 @@ class MyDayTemplateContractTest {
         var out = new LinkedHashMap<String, Object>();
         out.put("contract", "myday-template-key-overlays");
         out.put("tasks", List.of("MOMNA-1324", "MOMNA-1325", "MOMNA-989"));
-        out.put("approvedBy", "Product (vkdevpro), 23.11.2026 and 25.11.2026; medical keys: Safety Platform (MOMNA-1145)");
+        out.put("approvedBy", "Product (vkdevpro), 23.11.2026, 25.11.2026 and 02.12.2026 (checkin_used, prompts v1.3); medical keys: Safety Platform (MOMNA-1145)");
         var key = new LinkedHashMap<String, Object>();
         key.put("keyVersion", MyDayTemplateKey.KEY_VERSION);
         key.put("purpose", MyDayTemplateKey.PURPOSE);
         key.put("components", List.of("life_mode", "day_number", "cycle_state", "phase_code", "week_number",
             "trimester", "overlay_keys (sorted)", "user_language", "tone (gentle | friendly | close_friend | direct | null)",
-            "prompts version", "validator version",
+            "checkin_used (Morning(D) or Evening(D-1) took part)", "prompts version", "validator version",
             "overlay-adapter version", "calendar-facts and phase-code version", "content-rules version"));
         var v = MyDayTemplateKey.Versions.current();
         var versions = new LinkedHashMap<String, Object>();

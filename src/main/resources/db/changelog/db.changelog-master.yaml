@@ -261,3 +261,12 @@ databaseChangeLog:
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
+  - changeSet:
+      id: momna-my-day-today-brief-v43
+      author: migration
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V43__my_day_today_brief.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false

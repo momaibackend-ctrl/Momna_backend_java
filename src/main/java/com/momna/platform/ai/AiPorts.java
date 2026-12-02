@@ -39,6 +39,11 @@ public final class AiPorts {
     public interface OutputValidator {
         AiOutputSchemaKind kind();
         boolean valid(String text);
+
+        /** Validation that depends on the request's own (anonymous) prompt variables; by default the text only. */
+        default boolean valid(String text, java.util.Map<String, String> variables) {
+            return valid(text);
+        }
     }
 
     public interface Gateway {

@@ -51,6 +51,11 @@ public class MyDayEntity {
     @Column(nullable = false, columnDefinition = "jsonb")
     private Map<String, Object> provenance;
 
+    /** «WHAT MOMNA SEES TODAY» (prompts v1.3): title, summary, paragraphs, sections[{code,text}]; null before v1.3. */
+    @JdbcTypeCode(SqlTypes.JSON)
+    @Column(name = "today_brief", columnDefinition = "jsonb")
+    private Map<String, Object> todayBrief;
+
     @Column(name = "card_source", nullable = false)
     private String cardSource;
 
@@ -130,6 +135,12 @@ public class MyDayEntity {
     public String getOrchestrationVersion() { return orchestrationVersion; }
     public BigDecimal getBaselineShare() { return baselineShare; }
     public Map<String, Object> getProvenance() { return provenance == null ? Map.of() : Map.copyOf(provenance); }
+    public Map<String, Object> getTodayBrief() { return todayBrief == null ? null : Map.copyOf(todayBrief); }
+
+    /** Set once, when the day is generated. */
+    public void recordTodayBrief(Map<String, Object> brief) {
+        this.todayBrief = brief == null ? null : new LinkedHashMap<>(brief);
+    }
     public String getCardSource() { return cardSource; }
     public String getGenerationPolicyVersion() { return generationPolicyVersion; }
     public String getPromptVersion() { return promptVersion; }

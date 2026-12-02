@@ -58,7 +58,7 @@ Contracts:
 - **Template:** an anonymous `MyDayTemplateKey` with overlays. Every overlay has a source: onboarding, Check-in, calendar facts or safety.
 - **Texts:** every text of the screens comes from the server, for all 7 periods.
 - **Health line:** `healthNote`, one health rule for every period.
-- **LLM generation:** prompts v1.2 through an OpenAI-compatible provider. Output is validated; the template cache is anonymous; there is a cost ledger.
+- **LLM generation:** prompts v1.3 through an OpenAI-compatible provider: the 9 cards and the «WHAT MOMNA SEES TODAY» brief (`todayBrief`) in one call. Output is validated; the template cache is anonymous; there is a cost ledger.
 
 PRs: #37–#40, #43–#45, #48, #53.
 
@@ -67,8 +67,8 @@ Docs: `docs/myday/generation-runtime.md`, `docs/myday/Momna-MyDay-LLM-Spec-All7-
 ## 2. Migrations
 
 Liquibase applies them on start-up through `src/main/resources/db/changelog/db.changelog-master.yaml`, in file order:
-`V1` → `V42`, one changeset each. `spring.jpa.hibernate.ddl-auto=validate`. Never edit an applied file; add the next
-`V43`.
+`V1` → `V43`, one changeset each. `spring.jpa.hibernate.ddl-auto=validate`. Never edit an applied file; add the next
+`V44`.
 
 `LiquibaseMigrationInventoryTest` checks that every version from 1 to the latest exists exactly once. Update its
 count with each new migration.
@@ -84,8 +84,9 @@ the old version stays in `canonical_field_definition_versions`. Examples: V33, V
 | V30, V35, V36 | Check-in persistence; medical safety route states and global entries |
 | V31, V32, V40 | My Day: durable day, shared cache removal, template cache and AI cost ledger |
 | V42 | `user_profiles.birth_year`, field `profile.birth_year` |
+| V43 | `my_days.today_brief` (My Day prompts v1.3) |
 
-Your calendar migrations start at `V43`.
+Your calendar migrations start at `V44`.
 
 ## 3. Tests
 
@@ -193,8 +194,8 @@ MOMNA-1365 (part of MOMNA-1035) covers two entries:
 - **App not on Java yet:** sign-in and onboarding in the app still use the old backend / Supabase (MOMNA-1332, Dmitrii).
 - **My Day LLM is off by default.**
   - `MOMNA_AI_MYDAY_ENABLED=false`. It needs `MOMNA_AI_BASE_URL` and `MOMNA_AI_API_KEY` (secret, never logged), plus optional `MOMNA_AI_MYDAY_MODEL` and `MOMNA_AI_TIMEOUT`.
-  - Without them, My Day uses the template path.
-  - TodayBrief (prompts v1.3) is not done.
+  - Without them, `POST /my-day/generate` answers 503 `MY_DAY_GENERATION_TEMPORARILY_UNAVAILABLE` and stores nothing; there is no template-only path.
+  - Prompts v1.3 with TodayBrief are implemented (Product decision 02.12.2026). Before `MOMNA_AI_MYDAY_ENABLED` is turned on, the four sample scenarios must be run through the real provider and compared with the samples approved by Product (MOMNA-989).
 - **Before public launch** (MOMNA-1146, MOMNA-1334), safety is `CLINICAL_RELEASE_NOT_APPROVED`. Still open:
   - clinical review of thresholds, pauses and texts;
   - the PM2 protocol;

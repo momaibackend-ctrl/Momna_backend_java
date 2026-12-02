@@ -291,7 +291,8 @@ public class MyDayApplicationService {
             texts.planHeader(),
             groups(cardViews, texts),
             texts.emptyPlanText(),
-            null
+            null,
+            MyDayBriefTexts.view(day.getTodayBrief(), day.getLanguage())
         );
     }
 

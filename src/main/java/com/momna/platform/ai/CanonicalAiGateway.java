@@ -147,7 +147,7 @@ public class CanonicalAiGateway implements Gateway {
                     modelPolicy.budgetPolicy().windowKey()
                 );
 
-                if (!outputValid(prompt, result.text())) {
+                if (!outputValid(prompt, result.text(), request.variables())) {
                     attempts.add(new Attempt(candidate.candidateRef(), AiFailureCategory.MALFORMED_OUTPUT));
                     lastRetryable = AiFailureCategory.MALFORMED_OUTPUT;
                     if (modelPolicy.fallbackOnMalformedOutput()
@@ -219,7 +219,7 @@ public class CanonicalAiGateway implements Gateway {
         return rendered;
     }
 
-    private boolean outputValid(PromptDefinition prompt, String text) {
+    private boolean outputValid(PromptDefinition prompt, String text, Map<String, String> variables) {
         return switch (prompt.outputSchemaKind()) {
             case NON_EMPTY_TEXT -> text != null && !text.isBlank();
             case SAFETY_CLASSIFICATION_V1 ->
@@ -227,7 +227,7 @@ public class CanonicalAiGateway implements Gateway {
             case MY_DAY_CARDS_V1 -> {
                 var validator = validators.get(prompt.outputSchemaKind());
                 if (validator == null) fail(AiErrorCode.OUTPUT_VALIDATOR_NOT_FOUND, "No validator for output schema");
-                yield text != null && validator.valid(text);
+                yield text != null && validator.valid(text, variables == null ? Map.of() : variables);
             }
         };
     }

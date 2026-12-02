@@ -36,8 +36,22 @@ public final class MyDayViews {
          * The "Make it personal" offer; always null. One generation per day (MOMNA-989, 23.11.2026): once a plan
          * exists the morning Check-in is closed until the evening, so a standard plan cannot become personal today.
          */
-        ChoiceView upgradeOffer
+        ChoiceView upgradeOffer,
+        /**
+         * «WHAT MOMNA SEES TODAY» (prompts v1.3): one per plan, above the cards. null only for a day generated
+         * before v1.3.
+         */
+        TodayBriefView todayBrief
     ) {}
+
+    /**
+     * The brief block. header is the block label («WHAT MOMNA SEES TODAY»); each section has its code
+     * (why_these_steps, checkin), its header localized by the server and the text.
+     */
+    public record TodayBriefView(String header, String title, String summary, List<String> paragraphs,
+                                 List<BriefSectionView> sections) {}
+
+    public record BriefSectionView(String code, String header, String text) {}
 
     /** One part of the day: MORNING, EVENING or OPTIONAL, its label and its cards in order. */
     public record GroupView(String part, String title, List<String> cardIds) {}
@@ -68,7 +82,7 @@ public final class MyDayViews {
 
     public record SectionView(String header, String text) {}
 
-    /** title stays null until the prompt produces one (myday.prompts.v1.2); the app shows no title then. */
+    /** title is always null: the note has no title (Product decision 02.12.2026); the app shows the badge and body. */
     public record NoteView(String badge, String title, String body) {}
 
     public record ProgressView(int total, int completed, int skipped, int pending) {}

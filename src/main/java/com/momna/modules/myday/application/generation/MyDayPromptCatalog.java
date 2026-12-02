@@ -10,21 +10,22 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * The My Day prompts v1.2 (docs/myday/Momna-MyDay-LLM-Spec-All7-Periods-v1.2.md), one system and one user
- * prompt per life mode, kept verbatim in {@code myday/prompts/v1.2}. Two template filters of the spec are
+ * The My Day prompts v1.3 (docs/myday/Momna-MyDay-LLM-Spec-All7-Periods-v1.3.md), one system and one user
+ * prompt per life mode, kept verbatim in {@code myday/prompts/v1.3}. Two template filters of the spec are
  * resolved here rather than in the gateway: {@code overlay_keys | join(', ') | default('none')} and
  * {@code tone | default('none')}. Only {@link MyDayTemplateKey} fields reach the variables, so the prompt
  * is anonymous by construction.
  */
 public final class MyDayPromptCatalog {
-    /** Registry version of {@link MyDayTemplateKey#PROMPTS_VERSION}: v1.0 = 1, v1.1 = 2, v1.2 = 3. */
-    public static final int PROMPT_VERSION = 3;
-    public static final int OUTPUT_SCHEMA_VERSION = 1;
-    public static final String RESOURCE_DIR = "myday/prompts/v1.2/";
+    /** Registry version of {@link MyDayTemplateKey#PROMPTS_VERSION}: v1.0 = 1, v1.1 = 2, v1.2 = 3, v1.3 = 4. */
+    public static final int PROMPT_VERSION = 4;
+    /** 2 = the cards and today_brief ({@link MyDayTemplateKey#VALIDATOR_VERSION}). */
+    public static final int OUTPUT_SCHEMA_VERSION = 2;
+    public static final String RESOURCE_DIR = "myday/prompts/v1.3/";
     public static final String OVERLAY_FILTER = "{{overlay_keys | join(', ') | default('none')}}";
     public static final String TONE_FILTER = "{{tone | default('none')}}";
     public static final Set<String> VARIABLES = Set.of("life_mode", "day_number", "cycle_state", "phase_code",
-        "week_number", "trimester_or_null", "overlay_keys", "user_language", "tone");
+        "week_number", "trimester_or_null", "overlay_keys", "user_language", "tone", "checkin_used");
 
     private MyDayPromptCatalog() {}
 
@@ -38,7 +39,7 @@ public final class MyDayPromptCatalog {
             var system = resource(mode + ".system.txt");
             var user = resource(mode + ".user.txt");
             if (!user.contains(OVERLAY_FILTER) || !user.contains(TONE_FILTER)) {
-                throw new IllegalStateException("My Day prompt v1.2 changed its filters: " + mode);
+                throw new IllegalStateException("My Day prompt v1.3 changed its filters: " + mode);
             }
             user = user.replace(OVERLAY_FILTER, "{{overlay_keys}}").replace(TONE_FILTER, "{{tone}}");
             out.add(new PromptDefinition(promptKey(mode), PROMPT_VERSION, AiPromptSections.join(system, user),
@@ -59,6 +60,7 @@ public final class MyDayPromptCatalog {
         out.put("overlay_keys", key.overlayKeys().isEmpty() ? "none" : String.join(", ", key.overlayKeys()));
         out.put("user_language", key.userLanguage());
         out.put("tone", key.tone() == null ? "none" : key.tone());
+        out.put("checkin_used", Boolean.toString(key.checkinUsed()));
         return Map.copyOf(out);
     }
 

@@ -13,9 +13,9 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/** The prompts v1.2 resources are the spec's text, word for word, and render with the template key only. */
+/** The prompts v1.3 resources are the spec's text, word for word, and render with the template key only. */
 class MyDayPromptCatalogTest {
-    private static final Path SPEC = Path.of("docs/myday/Momna-MyDay-LLM-Spec-All7-Periods-v1.2.md");
+    private static final Path SPEC = Path.of("docs/myday/Momna-MyDay-LLM-Spec-All7-Periods-v1.3.md");
     private static final Path RESOURCES = Path.of("src/main/resources", MyDayPromptCatalog.RESOURCE_DIR);
 
     @Test
@@ -59,6 +59,7 @@ class MyDayPromptCatalogTest {
         assertEquals("trimester_2", vars.get("trimester_or_null"));
         assertEquals("20", vars.get("week_number"));
         assertEquals("direct", vars.get("tone"));
+        assertEquals("false", vars.get("checkin_used"));
 
         var plain = new MyDayTemplateKey("adult_cycle", 1, "luteal", "adult_luteal", null, null, List.of(), "en", null,
             MyDayTemplateKey.Versions.current());

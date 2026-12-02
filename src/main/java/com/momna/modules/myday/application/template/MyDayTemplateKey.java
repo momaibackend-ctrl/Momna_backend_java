@@ -51,8 +51,11 @@ public record MyDayTemplateKey(
     private static final Pattern PHASE_CODE = Pattern.compile("[a-z][a-z0-9_]{0,39}");
     private static final Pattern VERSION = Pattern.compile("[A-Za-z0-9_.:-]{1,64}");
 
-    /** v1.3 = v1.2 + checkin_used + TODAY BRIEF RULES + today_brief (Product decision 02.12.2026). */
-    public static final String PROMPTS_VERSION = "myday.prompts.v1.3";
+    /**
+     * v1.3 = v1.2 + checkin_used + TODAY BRIEF RULES + today_brief; v1.4 = v1.3 + the Russian address by tone in
+     * every System Prompt (Product decisions 02.12.2026).
+     */
+    public static final String PROMPTS_VERSION = "myday.prompts.v1.4";
     /** The output validator of v1.3: the 9 cards and the brief. */
     public static final String VALIDATOR_VERSION = "MY_DAY_PLAN_V2";
 

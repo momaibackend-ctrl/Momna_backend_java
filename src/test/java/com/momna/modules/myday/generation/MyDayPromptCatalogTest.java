@@ -13,9 +13,9 @@ import java.util.TreeSet;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
-/** The prompts v1.3 resources are the spec's text, word for word, and render with the template key only. */
+/** The prompts v1.4 resources are the spec's text, word for word, and render with the template key only. */
 class MyDayPromptCatalogTest {
-    private static final Path SPEC = Path.of("docs/myday/Momna-MyDay-LLM-Spec-All7-Periods-v1.3.md");
+    private static final Path SPEC = Path.of("docs/myday/Momna-MyDay-LLM-Spec-All7-Periods-v1.4.md");
     private static final Path RESOURCES = Path.of("src/main/resources", MyDayPromptCatalog.RESOURCE_DIR);
 
     @Test
@@ -47,6 +47,32 @@ class MyDayPromptCatalogTest {
             assertTrue(sections.system().startsWith("You are a content writer for Momna"), prompt.key());
             assertTrue(sections.user().startsWith("Generate 9"), prompt.key());
         }
+    }
+
+    /**
+     * v1.4 (Product decision 02.12.2026): in Russian the address follows the onboarding tone — gentle, friendly
+     * or none «вы», close_friend and direct «ты»; teen_menarche always «ты». One line in every System Prompt,
+     * right after «Respond in:»; the tone is a key input, so each address has its own template.
+     */
+    @Test
+    void theRussianAddressFollowsTheToneAndATeenIsAlwaysTy() {
+        var adult = "In Russian, address her by her tone: gentle, friendly or none → «вы»; close_friend or direct → «ты».";
+        var teen = "In Russian, always address her as «ты».";
+        for (var prompt : MyDayPromptCatalog.load()) {
+            var system = AiPromptSections.split(prompt.template()).system();
+            var lines = List.of(system.split("\n"));
+            int respond = lines.indexOf("Respond in: {{user_language}}");
+            assertTrue(respond >= 0, prompt.key());
+            boolean isTeen = prompt.key().equals(MyDayPromptCatalog.promptKey("teen_menarche"));
+            assertEquals(isTeen ? teen : adult, lines.get(respond + 1), prompt.key());
+            assertEquals(1, lines.stream().filter(l -> l.startsWith("In Russian")).count(), "one line: " + prompt.key());
+            assertFalse(AiPromptSections.split(prompt.template()).user().contains("In Russian"), "user prompt unchanged");
+        }
+        var base = new MyDayTemplateKey("adult_cycle", 5, "follicular", "adult_follicular", null, null, List.of(), "ru",
+            "friendly", MyDayTemplateKey.Versions.current());
+        var close = new MyDayTemplateKey("adult_cycle", 5, "follicular", "adult_follicular", null, null, List.of(), "ru",
+            "close_friend", MyDayTemplateKey.Versions.current());
+        assertNotEquals(base.fingerprint(), close.fingerprint(), "«вы» and «ты» are different templates");
     }
 
     @Test

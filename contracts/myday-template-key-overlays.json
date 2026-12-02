@@ -7,7 +7,7 @@
     "purpose" : "MY_DAY",
     "components" : [ "life_mode", "day_number", "cycle_state", "phase_code", "week_number", "trimester", "overlay_keys (sorted)", "user_language", "tone (gentle | friendly | close_friend | direct | null)", "checkin_used (Morning(D) or Evening(D-1) took part)", "prompts version", "validator version", "overlay-adapter version", "calendar-facts and phase-code version", "content-rules version" ],
     "currentVersions" : {
-      "prompts" : "myday.prompts.v1.3",
+      "prompts" : "myday.prompts.v1.4",
       "validator" : "MY_DAY_PLAN_V2",
       "overlayAdapter" : "myday.overlay-adapter.v3",
       "calendarFacts" : "myday.calendar-facts.v1:myday.phase-code.v1",

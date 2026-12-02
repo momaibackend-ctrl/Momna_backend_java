@@ -9,8 +9,8 @@ import java.util.Map;
 
 /**
  * The server-owned labels of the TodayBrief block (prompts v1.3, Product decision 02.12.2026) and its stored
- * form. Section headers follow the code: why_these_steps → «WHY THESE STEPS TODAY», checkin → «CHECK-IN».
- * EN follows the design; RU is a draft for Product approval.
+ * form. Section headers follow the code: why_these_steps → «WHY THESE STEPS TODAY» / «ПОЧЕМУ ТАКОЙ ПЛАН»,
+ * checkin → «CHECK-IN» / «ЧЕК-ИН». RU approved by Product 02.12.2026.
  */
 public final class MyDayBriefTexts {
     public static final String VERSION = "myday.brief-texts.v1";
@@ -20,7 +20,7 @@ public final class MyDayBriefTexts {
         "ru", "ЧТО MOMNA ВИДИТ СЕГОДНЯ");
     private static final Map<String, Map<String, String>> SECTION_HEADERS = Map.of(
         "en", Map.of(MyDayCardSetParser.WHY_THESE_STEPS, "WHY THESE STEPS TODAY", MyDayCardSetParser.CHECKIN, "CHECK-IN"),
-        "ru", Map.of(MyDayCardSetParser.WHY_THESE_STEPS, "ПОЧЕМУ ЭТИ ШАГИ СЕГОДНЯ", MyDayCardSetParser.CHECKIN, "ЧЕК-ИН"));
+        "ru", Map.of(MyDayCardSetParser.WHY_THESE_STEPS, "ПОЧЕМУ ТАКОЙ ПЛАН", MyDayCardSetParser.CHECKIN, "ЧЕК-ИН"));
 
     private MyDayBriefTexts() {}
 

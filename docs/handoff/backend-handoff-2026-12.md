@@ -58,7 +58,7 @@ Contracts:
 - **Template:** an anonymous `MyDayTemplateKey` with overlays. Every overlay has a source: onboarding, Check-in, calendar facts or safety.
 - **Texts:** every text of the screens comes from the server, for all 7 periods.
 - **Health line:** `healthNote`, one health rule for every period.
-- **LLM generation:** prompts v1.3 through an OpenAI-compatible provider: the 9 cards and the «WHAT MOMNA SEES TODAY» brief (`todayBrief`) in one call. Output is validated; the template cache is anonymous; there is a cost ledger.
+- **LLM generation:** prompts v1.4 through an OpenAI-compatible provider: the 9 cards and the «WHAT MOMNA SEES TODAY» brief (`todayBrief`) in one call. Output is validated; the template cache is anonymous; there is a cost ledger.
 
 PRs: #37–#40, #43–#45, #48, #53.
 
@@ -195,7 +195,7 @@ MOMNA-1365 (part of MOMNA-1035) covers two entries:
 - **My Day LLM is off by default.**
   - `MOMNA_AI_MYDAY_ENABLED=false`. It needs `MOMNA_AI_BASE_URL` and `MOMNA_AI_API_KEY` (secret, never logged), plus optional `MOMNA_AI_MYDAY_MODEL` and `MOMNA_AI_TIMEOUT`.
   - Without them, `POST /my-day/generate` answers 503 `MY_DAY_GENERATION_TEMPORARILY_UNAVAILABLE` and stores nothing; there is no template-only path.
-  - Prompts v1.3 with TodayBrief are implemented (Product decision 02.12.2026). Before `MOMNA_AI_MYDAY_ENABLED` is turned on, the four sample scenarios must be run through the real provider and compared with the samples approved by Product (MOMNA-989).
+  - Prompts v1.4 (TodayBrief; Russian address by tone) are implemented (Product decisions 02.12.2026). Before `MOMNA_AI_MYDAY_ENABLED` is turned on, the four sample scenarios must be run through the real provider and compared with the samples approved by Product (MOMNA-989).
 - **Before public launch** (MOMNA-1146, MOMNA-1334), safety is `CLINICAL_RELEASE_NOT_APPROVED`. Still open:
   - clinical review of thresholds, pauses and texts;
   - the PM2 protocol;

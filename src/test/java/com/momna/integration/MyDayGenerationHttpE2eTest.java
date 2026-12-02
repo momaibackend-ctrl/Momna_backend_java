@@ -139,7 +139,7 @@ class MyDayGenerationHttpE2eTest {
 
         var stored = row(first);
         assertEquals("LLM", stored.cardSource());
-        assertEquals("myday.prompts.v1.3", stored.promptVersion());
+        assertEquals("myday.prompts.v1.4", stored.promptVersion());
         assertTrue(userPrompt.contains("checkin_used: false\n"), "a standard plan used no Check-in");
         assertTrue(userPrompt.contains("TODAY BRIEF RULES"), userPrompt);
         assertEquals("openai-compatible/stub-model#1", stored.modelRef());

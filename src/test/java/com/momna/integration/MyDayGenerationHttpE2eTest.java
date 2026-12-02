@@ -54,7 +54,7 @@ class MyDayGenerationHttpE2eTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String API_KEY = "e2e-test-key-not-a-secret";
-    /** What the stub answers next: VALID, EIGHT_CARDS or HTTP_500. Empty queue = VALID. */
+    /** What the stub answers next: VALID, EIGHT_CARDS, CHECKIN_ON_STANDARD or HTTP_500. Empty queue = VALID. */
     private static final ConcurrentLinkedQueue<String> SCRIPT = new ConcurrentLinkedQueue<>();
     private static final List<JsonNode> CALLS = new CopyOnWriteArrayList<>();
     private static final List<String> AUTHORIZATIONS = new CopyOnWriteArrayList<>();
@@ -113,6 +113,16 @@ class MyDayGenerationHttpE2eTest {
         assertEquals(9, day.path("cards").size());
         assertEquals("Model morning 1", day.path("cards").get(0).path("title").asText());
         assertEquals("Model morning 1 what_to_do", day.path("cards").get(0).path("details").path("whatToDo").asText());
+        // v1.3: the brief is stored with the day; section headers come from the code, localized by the server.
+        var brief = day.path("todayBrief");
+        assertEquals("WHAT MOMNA SEES TODAY", brief.path("header").asText(), day.toString());
+        assertEquals("Model brief title", brief.path("title").asText());
+        assertEquals("Model brief summary.", brief.path("summary").asText());
+        assertEquals("Model brief paragraph.", brief.path("paragraphs").get(0).asText());
+        assertEquals(1, brief.path("sections").size(), "no checkin section on a standard plan");
+        assertEquals("why_these_steps", brief.path("sections").get(0).path("code").asText());
+        assertEquals("WHY THESE STEPS TODAY", brief.path("sections").get(0).path("header").asText());
+        assertTrue(day.path("cards").get(0).path("note").path("title").isNull(), "the note has no title");
         assertEquals(before + 1, CALLS.size());
         assertEquals("Bearer " + API_KEY, AUTHORIZATIONS.getLast());
 
@@ -129,7 +139,9 @@ class MyDayGenerationHttpE2eTest {
 
         var stored = row(first);
         assertEquals("LLM", stored.cardSource());
-        assertEquals("myday.prompts.v1.2", stored.promptVersion());
+        assertEquals("myday.prompts.v1.3", stored.promptVersion());
+        assertTrue(userPrompt.contains("checkin_used: false\n"), "a standard plan used no Check-in");
+        assertTrue(userPrompt.contains("TODAY BRIEF RULES"), userPrompt);
         assertEquals("openai-compatible/stub-model#1", stored.modelRef());
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM momna.my_day_template_cache " +
             "WHERE template_fingerprint = ?", Integer.class, stored.cacheKey()));
@@ -171,6 +183,18 @@ class MyDayGenerationHttpE2eTest {
         assertEquals(201, retried.statusCode(), retried.body());
         assertEquals(before + 4, CALLS.size());
         assertEquals("openai-compatible/stub-model#2", row(user).modelRef());
+    }
+
+    /** v1.3: a checkin section on a day without a Check-in is an invalid answer — retried, never cached. */
+    @Test
+    void aCheckinSectionOnAStandardPlanIsRetried() throws Exception {
+        int before = CALLS.size();
+        SCRIPT.add("CHECKIN_ON_STANDARD");
+        var user = user(LifecyclePeriod.PERIMENOPAUSE, "gen-checkin-section");
+        var created = generate(user);
+        assertEquals(201, created.statusCode(), created.body());
+        assertEquals(before + 2, CALLS.size(), "the invalid first answer was retried");
+        assertEquals(1, JSON.readTree(created.body()).path("todayBrief").path("sections").size());
     }
 
     @Test
@@ -217,6 +241,17 @@ class MyDayGenerationHttpE2eTest {
                             card.put(field, "Model " + group + " " + i + " " + field);
                         }
                     }
+                }
+                // v1.3: the brief; CHECKIN_ON_STANDARD adds a checkin section to a day without a Check-in (invalid).
+                var brief = cards.putObject("today_brief");
+                brief.put("title", "Model brief title");
+                brief.put("summary", "Model brief summary.");
+                var details = brief.putObject("details");
+                details.putArray("paragraphs").add("Model brief paragraph.");
+                var sections = details.putArray("sections");
+                sections.addObject().put("code", "why_these_steps").put("text", "Model why these steps.");
+                if ("CHECKIN_ON_STANDARD".equals(mode)) {
+                    sections.addObject().put("code", "checkin").put("text", "Model checkin.");
                 }
                 var completion = JSON.createObjectNode();
                 completion.putArray("choices").addObject().putObject("message").put("content", cards.toString());

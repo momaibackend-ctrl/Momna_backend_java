@@ -17,10 +17,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * The production My Day source (MOMNA-849, prompts v1.2). The template key is checked in the anonymous
+ * The production My Day source (MOMNA-849, prompts v1.3: the 9 cards and the TodayBrief). The template key is checked in the anonymous
  * template cache first; a hit is materialized without calling the model. A miss calls the model through
  * SafetyGuardedAi and the canonical AI gateway, which times out, retries once and validates the answer
- * (exactly 3+3+3 cards with the 7 fields). Only a valid answer is cached and returned. Anything else is
+ * (exactly 3+3+3 cards with the 7 fields, and the brief). Only a valid answer is cached and returned. Anything else is
  * {@code MY_DAY_GENERATION_TEMPORARILY_UNAVAILABLE}: no day is stored, and the app shows «not ready yet».
  *
  * <p>Logs cache_hit / cache_miss / llm_latency_ms / llm_error without any user identifier or content.
@@ -62,9 +62,9 @@ public class LlmMyDayCardSource implements MyDayCardSource {
         var cached = cache.find(key, policy).orElse(null);
         if (cached != null) {
             try {
-                var cards = parser.parse(cached.cardsJson());
+                var plan = parser.parsePlan(cached.cardsJson(), key.checkinUsed());
                 log.info("myday.generation cache_hit life_mode={} language={}", key.lifeMode(), key.userLanguage());
-                return day(cards, CARD_SOURCE_TEMPLATE, cached.modelRef(), key);
+                return day(plan, CARD_SOURCE_TEMPLATE, cached.modelRef(), key);
             } catch (MyDayException invalid) {
                 cache.evict(key, policy);
             }
@@ -82,11 +82,11 @@ public class LlmMyDayCardSource implements MyDayCardSource {
         try {
             var response = ai.evaluateAndExecute(new CanonicalSafetyGuardedAi.Request(Set.of(), traceId, snapshotId, request));
             var text = response.ai().text();
-            var cards = parser.parse(text);
+            var plan = parser.parsePlan(text, key.checkinUsed());
             cache.put(key, policy, response.ai().modelRef(), text, cacheTtl);
             log.info("myday.generation llm_latency_ms={} attempts={} fallback={}", (System.nanoTime() - started) / 1_000_000,
                 response.ai().attempts().size(), response.ai().fallbackState());
-            return day(cards, CARD_SOURCE_LLM, response.ai().modelRef(), key);
+            return day(plan, CARD_SOURCE_LLM, response.ai().modelRef(), key);
         } catch (AiGatewayException failure) {
             log.warn("myday.generation llm_error code={} life_mode={}", failure.code(), key.lifeMode());
             throw unavailable("My Day model is unavailable");
@@ -101,11 +101,10 @@ public class LlmMyDayCardSource implements MyDayCardSource {
         }
     }
 
-    private MyDayCards.GeneratedDay day(java.util.List<MyDayCards.Card> cards, String source, String modelRef,
-                                        MyDayTemplateKey key) {
-        return new MyDayCards.GeneratedDay(cards, source, MyDayMaterializationService.GENERATION_POLICY_VERSION,
+    private MyDayCards.GeneratedDay day(MyDayCards.Plan plan, String source, String modelRef, MyDayTemplateKey key) {
+        return new MyDayCards.GeneratedDay(plan.cards(), source, MyDayMaterializationService.GENERATION_POLICY_VERSION,
             key.versions().prompts(), modelRef, com.momna.platform.safety.CanonicalSafetyService.CATALOG_VERSION,
-            key.fingerprint());
+            key.fingerprint(), plan.brief());
     }
 
     private static MyDayException unavailable(String message) {

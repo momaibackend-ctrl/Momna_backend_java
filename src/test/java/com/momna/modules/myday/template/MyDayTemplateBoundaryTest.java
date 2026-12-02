@@ -26,12 +26,12 @@ class MyDayTemplateBoundaryTest {
         var components = Arrays.stream(MyDayTemplateKey.class.getRecordComponents()).map(c -> c.getName())
             .collect(Collectors.toSet());
         assertEquals(Set.of("lifeMode", "dayNumber", "cycleState", "phaseCode", "weekNumber", "trimester",
-            "overlayKeys", "userLanguage", "tone", "versions"), components);
+            "overlayKeys", "userLanguage", "tone", "versions", "checkinUsed"), components);
         var key = new MyDayTemplateKey("adult_cycle", 12, "luteal", "adult_luteal", null, null,
             List.of("adult_pain_high", "adult_low_energy"), "ru", "close_friend", MyDayTemplateKey.Versions.current());
         assertEquals(List.of("adult_low_energy", "adult_pain_high"), key.overlayKeys());
         assertTrue(key.canonical().contains("purpose=MY_DAY"));
-        assertTrue(key.canonical().contains("prompts=myday.prompts.v1.2"));
+        assertTrue(key.canonical().contains("prompts=myday.prompts.v1.3"));
         assertTrue(key.canonical().contains("tone=close_friend"));
         assertEquals("ru", key.promptParameters().get("user_language"));
         assertEquals("close_friend", key.promptParameters().get("tone"));

@@ -22,8 +22,8 @@ class LiquibaseMigrationInventoryTest {
                 .map(path -> path.getFileName().toString())
                 .collect(Collectors.toSet());
 
-            assertEquals(42, names.size());
-            for (int version = 1; version <= 42; version++) {
+            assertEquals(43, names.size());
+            for (int version = 1; version <= 43; version++) {
                 var prefix = "V" + version + "__";
                 var count = names.stream()
                     .filter(name -> name.startsWith(prefix))

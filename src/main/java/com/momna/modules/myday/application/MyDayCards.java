@@ -22,7 +22,28 @@ public final class MyDayCards {
         String support
     ) {}
 
-    /** What a card source produced, with the versions needed to reproduce it. */
+    /** One section of the brief, by code: {@code why_these_steps} (always) or {@code checkin}. */
+    public record BriefSection(String code, String text) {}
+
+    /**
+     * «WHAT MOMNA SEES TODAY» (prompts v1.3, Product decision 02.12.2026): one per plan, written by the same
+     * AI call as the cards. Section headers are localized by the server from the code.
+     */
+    public record TodayBrief(String title, String summary, List<String> paragraphs, List<BriefSection> sections) {
+        public TodayBrief {
+            paragraphs = List.copyOf(paragraphs);
+            sections = List.copyOf(sections);
+        }
+    }
+
+    /** A parsed plan: the 9 cards and the brief. */
+    public record Plan(List<Card> cards, TodayBrief brief) {
+        public Plan {
+            cards = List.copyOf(cards);
+        }
+    }
+
+    /** What a card source produced, with the versions needed to reproduce it. brief is null before v1.3. */
     public record GeneratedDay(
         List<Card> cards,
         String cardSource,
@@ -30,10 +51,16 @@ public final class MyDayCards {
         String promptVersion,
         String modelRef,
         String safetyVersion,
-        String cacheKey
+        String cacheKey,
+        TodayBrief brief
     ) {
         public GeneratedDay {
             cards = List.copyOf(cards);
+        }
+
+        public GeneratedDay(List<Card> cards, String cardSource, String generationPolicyVersion, String promptVersion,
+                            String modelRef, String safetyVersion, String cacheKey) {
+            this(cards, cardSource, generationPolicyVersion, promptVersion, modelRef, safetyVersion, cacheKey, null);
         }
     }
 

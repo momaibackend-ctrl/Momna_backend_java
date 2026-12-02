@@ -70,8 +70,14 @@ public class MyDayGenerationConfiguration {
         AiPorts.OutputValidator validator = new AiPorts.OutputValidator() {
             @Override public AiOutputSchemaKind kind() { return AiOutputSchemaKind.MY_DAY_CARDS_V1; }
             @Override public boolean valid(String text) {
+                return valid(text, java.util.Map.of());
+            }
+
+            /** v1.3: the checkin section of the brief only when the request says checkin_used: true. */
+            @Override public boolean valid(String text, java.util.Map<String, String> variables) {
+                var used = variables.get("checkin_used");
                 try {
-                    parser.parse(text);
+                    parser.parsePlan(text, used == null ? null : Boolean.valueOf(used));
                     return true;
                 } catch (MyDayException invalid) {
                     return false;

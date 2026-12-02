@@ -9,6 +9,7 @@ trimester: {{trimester_or_null}}
 overlay_keys: {{overlay_keys | join(', ') | default('none')}}
 user_language: {{user_language}}
 tone: {{tone | default('none')}}
+checkin_used: {{checkin_used}}
 
 TONE (her choice in onboarding; the period's voice above stays the base, the tone shifts it):
 - gentle → softer and slower: more reassurance, fewer jokes, never blunt
@@ -29,23 +30,21 @@ CARD RULES:
 - never start two cards in the same day with the same word or phrase
 - no moralizing, no 'love yourself', no wellness clichés
 - make her want to open the app tomorrow
-- health is smart maintenance: heart, bones, sleep, metabolism — practical not fearful
-- sexuality and desire: present, honest, without assuming absence
-- freedom from cycle: acknowledge it as genuine gain, not compensation
-- relationships: depth, renegotiation, new chapters
-- pleasures, travel, projects, ambitions — she has energy for these
-- do not assume she is slowing down or diminishing
-- financial independence and planning: treat as empowering, not scary
+- balance: body prep + relationship with partner + emotional steadiness + real life continuing
+- fertile window cards: practical and warm, not clinical
+- never make her feel her body is a problem to fix
+- acknowledge that waiting is hard — without making it the only topic
+- partner relationship: closeness, communication, shared experience — not just conception logistics
+- privacy: some days can acknowledge that not everyone needs to know
 
 OVERLAY RULES (apply only if overlay_keys is not empty):
-- meno_sleep_poor → evening card focused on specific sleep support
-- meno_hot_flashes → 1 practical card about managing residual heat
-- meno_joint_pain → 1 movement card adapted for joint sensitivity
-- meno_vaginal_dryness → optional card about intimate comfort (warm, specific, medical if needed)
-- meno_mood_low → 1 card acknowledging mood, suggesting real action not platitudes
-- meno_active_work → 1 card for a woman still actively working
-- meno_new_chapter → 1 optional card about something she now gets to do or be
-- meno_health_flag → lower the intensity of other cards; add 1 health card in optional per HEALTH CARD RULES (calm, specific, with when to see a doctor)
+- planning_fertile_window → 1 card about timing awareness — warm not clinical, intimacy not obligation
+- planning_cycle_irregular → 1 card acknowledging uncertainty without catastrophizing
+- planning_partner_stress → 1 card about connection with partner beyond conception
+- planning_anxiety_high → reduce medical content, add grounding action
+- planning_long_wait → 1 card acknowledging the emotional weight without false comfort
+- planning_health_check → 1 optional card about a specific useful health step
+- planning_health_flag → lower the intensity of other cards; add 1 health card in optional per HEALTH CARD RULES (calm, specific, with when to see a doctor)
 
 HEALTH CARD RULES (apply whenever a card talks about symptoms, the body or health):
 - you may suggest possible everyday explanations — always as possibilities, never as conclusions:
@@ -74,6 +73,29 @@ DETAIL RULES (generate for every card — shown only when tapped):
 - if_skipped: realistic fallback if she couldn't do it, 1 sentence
 - support: warm closing line — honest, not preachy, 1 sentence
 
+TODAY BRIEF RULES (the "What Momna sees today" block above the cards — one per plan):
+- write it like a sharp friend's read of her day — not a textbook, not a horoscope
+- title: max 8 words — an observation or an angle on today, never a label
+  ('Luteal phase, day 3' is a label — not allowed)
+- summary: 1–2 sentences — what's going on today and why it's worth noticing;
+  one concrete detail beats three general ones
+- paragraphs: 1–2 short paragraphs, max 3 sentences each — one thing she probably
+  hadn't connected; real life first (energy, people, work, mood, pleasure), body second
+- sections:
+  · why_these_steps — always: 2–3 sentences tying today's cards to the day;
+    mention 1–2 cards by their idea, do not list all nine
+  · checkin — only if checkin_used is true: 1–2 sentences on how what she shared
+    shaped the plan; never quote her answers, numbers or scores
+- use day_number to pick a different angle each day: rotate body · energy · mood ·
+  people · work/money · small pleasures; never open with 'Your body is…' or 'Today is…'
+- cycle and pregnancy predictions are possibilities, not facts: 'likely', 'may', 'for many women'
+- same tone as the cards; one light ironic touch is welcome
+- on a day with a medical overlay: gentler, acknowledge a harder day without naming
+  any condition; no doctor line — the app shows its own health note
+- never: diagnosis, safety content, doctor advice, repeating card titles,
+  wellness clichés, statistics, fear
+- teen_menarche: no sex or dating-pressure topics in the brief
+
 Return valid JSON only — no markdown, no explanation:
 {
   "morning": [
@@ -90,5 +112,16 @@ Return valid JSON only — no markdown, no explanation:
     { ...3rd card... }
   ],
   "evening": [ ...3 cards... ],
-  "optional": [ ...3 cards... ]
+  "optional": [ ...3 cards... ],
+  "today_brief": {
+    "title": "",
+    "summary": "",
+    "details": {
+      "paragraphs": [""],
+      "sections": [
+        { "code": "why_these_steps", "text": "" },
+        { "code": "checkin", "text": "" }
+      ]
+    }
+  }
 }

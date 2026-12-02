@@ -197,7 +197,20 @@ class LlmMyDayCardSourceTest {
                 }
             }
         }
+        brief(root, false);
         return root;
+    }
+
+    /** A valid v1.3 brief; with a checkin section only when asked. */
+    static void brief(ObjectNode root, boolean withCheckin) {
+        var brief = root.putObject("today_brief");
+        brief.put("title", "A quieter day than it looks");
+        brief.put("summary", "Energy may dip after lunch. Plan the hard thing early.");
+        var details = brief.putObject("details");
+        details.putArray("paragraphs").add("The meeting you dread is a morning job today.");
+        var sections = details.putArray("sections");
+        sections.addObject().put("code", "why_these_steps").put("text", "The morning cards front-load the effort.");
+        if (withCheckin) sections.addObject().put("code", "checkin").put("text", "What you shared made the evening lighter.");
     }
 
     static final class MemoryTemplateCache extends MyDayTemplateCache {

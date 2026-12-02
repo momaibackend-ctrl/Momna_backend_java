@@ -1,15 +1,15 @@
 # My Day generation at runtime (MOMNA-849)
 
-`POST /api/v1/my-day/generate` makes the day's 9 cards with an LLM (prompts v1.2, `Momna-MyDay-LLM-Spec-All7-Periods-v1.2.md`).
+`POST /api/v1/my-day/generate` makes the day's 9 cards and the «WHAT MOMNA SEES TODAY» brief with one LLM call (prompts v1.3, `Momna-MyDay-LLM-Spec-All7-Periods-v1.3.md`).
 
 ## Request path
 
-1. **Template key.** `MyDayTemplateKey` (MOMNA-1325) is built from anonymous inputs only.
+1. **Template key.** `MyDayTemplateKey` (MOMNA-1325) is built from anonymous inputs only. `checkin_used` is true when Morning(D) or Evening(D−1) took part (the «Personal» rule).
 2. **Template cache.** The anonymous cache `momna.my_day_template_cache` is checked first. A hit is stored as the user's day without calling the model (`card_source = TEMPLATE_CACHE`).
 3. **Model call on a miss.** `LlmMyDayCardSource` → `CanonicalSafetyGuardedAi` → `CanonicalAiGateway` → `OpenAiCompatibleProviderAdapter` (`POST {base-url}/chat/completions`, `response_format: json_object`). The system and user prompts of the life mode go as two messages.
-4. **Validation.** The answer must be exactly 3 + 3 + 3 cards, each with 7 non-empty fields and a title of at most 7 words.
+4. **Validation** (`MY_DAY_PLAN_V2`). Exactly 3 + 3 + 3 cards, each with 7 non-empty fields and a title of at most 7 words, plus `today_brief`: title at most 8 words, summary at most 2 sentences, 1–2 paragraphs, sections by code — `why_these_steps` always, `checkin` only when `checkin_used` is true. The gateway passes the request's own variables to the validator, so a `checkin` section on a day without a Check-in is retried like any invalid answer.
 5. **Failures.** A timeout (15 s), HTTP 429/5xx or an invalid answer gets **one retry**. HTTP 4xx gets no retry. After that, generation answers 503 `MY_DAY_GENERATION_TEMPORARILY_UNAVAILABLE` and stores nothing; the app shows «not ready yet».
-6. **Storing.** A valid answer is stored as the user's day (`card_source = LLM`) and in the template cache (TTL 90 days).
+6. **Storing.** A valid answer is stored as the user's day (`card_source = LLM`, the brief in `my_days.today_brief`) and in the template cache (TTL 90 days). The API returns it as `todayBrief`; the server adds the block header and the section headers by code (`why_these_steps` → «WHY THESE STEPS TODAY», `checkin` → «CHECK-IN»; RU drafts). The card note has no title.
 7. **Cost.** Every call is recorded in `momna.ai_cost_ledger` with a SHA-256 of the user id. Per-request and per-user-per-day budgets stop the call before the model.
 
 The prompt contains only the template key fields: no user id, email, name, Check-in answer or free text. The template cache therefore holds no personal data, and one template may serve every user with the same key.
@@ -45,6 +45,6 @@ Only life mode and language are logged: no user id, no prompt and no card text.
 
 ## Versions
 
-- Prompts: `myday.prompts.v1.2` (registry version 3), resources `src/main/resources/myday/prompts/v1.2`. `MyDayPromptCatalogTest` checks them word for word against the spec.
+- Prompts: `myday.prompts.v1.3` (registry version 4), resources `src/main/resources/myday/prompts/v1.3`. `MyDayPromptCatalogTest` checks them word for word against the spec. v1.3 = v1.2 + `checkin_used`, `TODAY BRIEF RULES` and `today_brief` (Product decision 02.12.2026).
 - Model policy: `myday.cards:v1`. It is part of the template-cache key, so a new policy version does not reuse old templates.
-- Template key: `myday.template-key.v2`.
+- Template key: `myday.template-key.v3` (adds `checkin_used`). Output validator: `MY_DAY_PLAN_V2`.

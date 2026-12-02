@@ -100,6 +100,7 @@ public class MyDayMaterializationService implements MyDayMaterializationPort {
             command.orchestrationId(), command.orchestrationVersion(), command.baseline().share(),
             provenance(command, template), generated.cardSource(), generated.generationPolicyVersion(),
             generated.promptVersion(), generated.modelRef(), generated.safetyVersion(), generated.cacheKey(), now);
+        day.recordTodayBrief(MyDayBriefTexts.store(generated.brief()));
         days.saveAndFlush(day);
         for (var card : generated.cards()) {
             cards.save(new MyDayCardEntity(myDayId, cardId(card.slot(), card.position()), card.slot(),
@@ -148,8 +149,17 @@ public class MyDayMaterializationService implements MyDayMaterializationPort {
             command.observations(), command.safety(), onboarding, calendar));
         var key = new MyDayTemplateKey(lifeMode, calendar.dayNumber(), calendar.cycleState(), calendar.phaseCode(),
             calendar.weekNumber(), calendar.trimester(), overlays.overlayKeys(), language,
-            MyDayOverlayAdapter.tone(lifeMode, onboarding), MyDayTemplateKey.Versions.current());
+            MyDayOverlayAdapter.tone(lifeMode, onboarding), MyDayTemplateKey.Versions.current(), checkinUsed(command));
         return new Template(key, overlays);
+    }
+
+    /**
+     * checkin_used of prompts v1.3: Morning(D) or Evening(D-1) contributed, the same rule as the plan kind and the
+     * «Personal» badge (MyDayPlanRules).
+     */
+    static boolean checkinUsed(Command command) {
+        return MyDayPlanRules.PERSONAL.equals(MyDayPlanRules.kind(
+            command.sources().stream().map(source -> source.effectiveShare()).toList()));
     }
 
     static Map<String, Object> provenance(Command command) {

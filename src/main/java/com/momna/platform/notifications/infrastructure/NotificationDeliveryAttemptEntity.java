@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "notification_delivery_attempts", schema = "momna")
+@Table(name = "notification_delivery_attempts")
 public class NotificationDeliveryAttemptEntity {
     @Id
     @Column(name = "attempt_id")

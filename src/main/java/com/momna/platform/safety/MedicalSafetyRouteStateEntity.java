@@ -9,7 +9,7 @@ import org.hibernate.type.SqlTypes;
 
 /** One durable route state per user and route, independent of check-in windows. */
 @Entity
-@Table(name = "medical_safety_route_states", schema = "momna",
+@Table(name = "medical_safety_route_states",
     uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "route_id"}))
 public class MedicalSafetyRouteStateEntity {
     @Id

@@ -187,7 +187,7 @@ public class MedicalSafetyApplicationService {
     /**
      * Days since birth on the user's local date: the onboarding birth date, or, without it, the middle of the
      * approximate answer counted from when it was given ("less than a month" as two weeks, "month k" as k months
-     * and two weeks; V41 codes, as on the design's wheel).
+     * and two weeks; V39 codes, as on the design's wheel).
      */
     Optional<Long> daysSinceBirth(String userId) {
         var port = onboarding.getIfAvailable();
@@ -206,7 +206,7 @@ public class MedicalSafetyApplicationService {
         return birth.map(b -> ChronoUnit.DAYS.between(b, day.localDate()));
     }
 
-    /** The middle of a time-since-birth answer (V41 codes), in days; null for anything else. */
+    /** The middle of a time-since-birth answer (V39 codes), in days; null for anything else. */
     static Integer rangeMiddleDays(String code) {
         if (code.equals("less_than_month")) return 14;
         if (code.matches("month_([1-9]|1[01])")) return Integer.parseInt(code.substring(6)) * 30 + 15;

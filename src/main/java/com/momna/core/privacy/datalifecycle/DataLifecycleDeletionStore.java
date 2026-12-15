@@ -35,7 +35,7 @@ public class DataLifecycleDeletionStore {
         var planId = UUID.randomUUID();
         jdbc.update(
             """
-            insert into momna.data_lifecycle_deletion_plans(
+            insert into data_lifecycle_deletion_plans(
               plan_id,subject_user_id,actor_user_id,snapshot_at,contract_version,
               idempotency_key,trace_id,created_at
             ) values (?,?,?,?,?,?,?,now())
@@ -49,7 +49,7 @@ public class DataLifecycleDeletionStore {
             var r = a.resource();
             jdbc.update(
                 """
-                insert into momna.data_lifecycle_deletion_plan_actions(
+                insert into data_lifecycle_deletion_plan_actions(
                   plan_id,action_index,resource_owner,resource_type,resource_id,subject_user_id,
                   privacy_scope,retention_anchor_at,valid_from,valid_until,timezone_at_event,
                   local_date_at_event,content_id,content_version,content_schema_version,
@@ -69,7 +69,7 @@ public class DataLifecycleDeletionStore {
     @Transactional(readOnly = true)
     public Plan findPlan(UUID planId) {
         var rows = jdbc.query(
-            "select * from momna.data_lifecycle_deletion_plans where plan_id=?",
+            "select * from data_lifecycle_deletion_plans where plan_id=?",
             (rs, rowNum) -> new Plan(
                 rs.getObject("plan_id", UUID.class),
                 rs.getString("subject_user_id"),
@@ -93,7 +93,7 @@ public class DataLifecycleDeletionStore {
     @Transactional(readOnly = true)
     public Plan findPlanByIdempotencyKey(String key) {
         var ids = jdbc.query(
-            "select plan_id from momna.data_lifecycle_deletion_plans where idempotency_key=?",
+            "select plan_id from data_lifecycle_deletion_plans where idempotency_key=?",
             (rs, rowNum) -> rs.getObject(1, UUID.class),
             key
         );
@@ -110,7 +110,7 @@ public class DataLifecycleDeletionStore {
     ) {
         var value = jdbc.queryForObject(
             """
-            select count(*) from momna.data_lifecycle_checkpoints
+            select count(*) from data_lifecycle_checkpoints
             where operation_id=? and owner=? and resource_type=? and resource_id=? and action=?
             """,
             Long.class,
@@ -131,7 +131,7 @@ public class DataLifecycleDeletionStore {
     ) {
         jdbc.update(
             """
-            insert into momna.data_lifecycle_checkpoints(
+            insert into data_lifecycle_checkpoints(
               operation_id,owner,resource_type,resource_id,action,result_code,updated_at
             ) values (?,?,?,?,?,?,?)
             on conflict(operation_id,owner,resource_type,resource_id,action) do nothing
@@ -151,7 +151,7 @@ public class DataLifecycleDeletionStore {
     ) {
         jdbc.update(
             """
-            insert into momna.data_lifecycle_deletion_receipts(
+            insert into data_lifecycle_deletion_receipts(
               operation_id,plan_id,subject_user_id,completed_at,applied_action_count
             ) values (?,?,?,?,?)
             on conflict(operation_id) do nothing
@@ -164,7 +164,7 @@ public class DataLifecycleDeletionStore {
             var r = a.resource();
             jdbc.update(
                 """
-                insert into momna.data_lifecycle_retained_exceptions(
+                insert into data_lifecycle_retained_exceptions(
                   operation_id,exception_index,resource_owner,resource_type,resource_id,
                   subject_user_id,privacy_scope,retention_anchor_at,valid_from,valid_until,
                   timezone_at_event,local_date_at_event,content_id,content_version,
@@ -183,7 +183,7 @@ public class DataLifecycleDeletionStore {
     private List<Action> actions(UUID planId) {
         return jdbc.query(
             """
-            select * from momna.data_lifecycle_deletion_plan_actions
+            select * from data_lifecycle_deletion_plan_actions
             where plan_id=? order by action_index
             """,
             (rs, rowNum) -> new Action(

@@ -38,7 +38,7 @@
     "directAiProviderCalls": "FORBIDDEN"
   },
   "durabilityRetries": {
-    "sourceOfTruth": "PostgreSQL V12 notification tables",
+    "sourceOfTruth": "PostgreSQL V10 notification tables",
     "queue": "CORE-BE-04 DurableJobsContract JobType.NOTIFICATION",
     "idempotency": "notification_operations plus unique schedule_id/scheduled_at/attempt_number",
     "retry": "bounded maxAttempts + exponential backoff + retry policy version",

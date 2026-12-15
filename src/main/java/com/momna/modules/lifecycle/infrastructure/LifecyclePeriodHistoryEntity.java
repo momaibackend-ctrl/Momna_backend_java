@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "lifecycle_period_history", schema = "momna")
+@Table(name = "lifecycle_period_history")
 public class LifecyclePeriodHistoryEntity {
     @Id
     private String id;

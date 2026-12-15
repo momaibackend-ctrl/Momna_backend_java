@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "canonical_field_values", schema = "momna")
+@Table(name = "canonical_field_values")
 public class CanonicalFieldValueEntity {
     @Id
     private String id;

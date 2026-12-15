@@ -12,7 +12,6 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Table(
     name = "checkin_sessions",
-    schema = "momna",
     uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "phase", "local_date", "period_at_time"})
 )
 public class CheckinSessionEntity {

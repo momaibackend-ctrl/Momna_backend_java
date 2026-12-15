@@ -274,7 +274,7 @@ Any other value is refused with 422 `INVALID_FIELD_VALUE`. Option codes follow t
 
 ## Lifecycle Router (`lifecycle-router`)
 
-The router's codes are in the field registry (V17) and are checked like any other answer. The step returns them in `options`.
+The router's codes are in the field registry (V15) and are checked like any other answer. The step returns them in `options`.
 
 | App screen | fieldId | App label → code |
 |---|---|---|

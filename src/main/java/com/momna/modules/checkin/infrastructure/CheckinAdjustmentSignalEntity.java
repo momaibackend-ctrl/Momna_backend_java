@@ -6,7 +6,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "checkin_adjustment_signals", schema = "momna")
+@Table(name = "checkin_adjustment_signals")
 public class CheckinAdjustmentSignalEntity {
     @Id
     @Column(name = "signal_id", length = 64)

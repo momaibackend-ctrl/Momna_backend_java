@@ -11,7 +11,7 @@ import java.time.ZoneOffset;
 import org.springframework.jdbc.core.JdbcTemplate;
 
 /**
- * The AI gateway's cost ledger in PostgreSQL ({@code momna.ai_cost_ledger}). A policy window key
+ * The AI gateway's cost ledger in PostgreSQL ({@code ai_cost_ledger}). A policy window key
  * {@code utc-day} is one UTC calendar day; any other key is used as it is. The subject is stored as a
  * SHA-256 of the user id.
  */
@@ -29,7 +29,7 @@ public class JdbcAiCostLedger implements AiPorts.CostLedger {
     @Override
     public long spentMicros(String subjectUserId, String purpose, String windowKey) {
         Long spent = jdbc.queryForObject("""
-            SELECT COALESCE(SUM(cost_micros), 0) FROM momna.ai_cost_ledger
+            SELECT COALESCE(SUM(cost_micros), 0) FROM ai_cost_ledger
             WHERE subject_hash = ? AND purpose = ? AND window_key = ?
             """, Long.class, sha(subjectUserId), purpose, window(windowKey));
         return spent == null ? 0 : spent;
@@ -39,7 +39,7 @@ public class JdbcAiCostLedger implements AiPorts.CostLedger {
     public void record(String subjectUserId, String purpose, String requestId, String candidateRef,
                        TokenUsage usage, Cost cost, String windowKey) {
         jdbc.update("""
-            INSERT INTO momna.ai_cost_ledger(subject_hash, purpose, request_id, candidate_ref,
+            INSERT INTO ai_cost_ledger(subject_hash, purpose, request_id, candidate_ref,
                 input_tokens, output_tokens, cost_micros, window_key, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, sha(subjectUserId), purpose, requestId, candidateRef, usage.inputTokens(), usage.outputTokens(),

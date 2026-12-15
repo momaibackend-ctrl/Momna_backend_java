@@ -8,7 +8,6 @@ import java.util.UUID;
 @Entity
 @Table(
     name = "flow_instances",
-    schema = "momna",
     uniqueConstraints = @UniqueConstraint(columnNames = {"user_id", "definition_key", "start_operation_id"})
 )
 public class FlowInstanceEntity {

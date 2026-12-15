@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "notification_operations", schema = "momna")
+@Table(name = "notification_operations")
 public class NotificationOperationEntity {
     @Id
     @Column(name = "idempotency_key")

@@ -35,7 +35,7 @@
   "audit": {
     "separateFromApplicationLogs": true,
     "schemaVersionRequired": true,
-    "store": "PostgreSQL V14 through provider-neutral AuditStore",
+    "store": "PostgreSQL V12 through provider-neutral AuditStore",
     "events": ["LIFECYCLE_TRANSITION", "CONSENT_CHANGE", "MEDICAL_CONFIRM", "MEDICAL_EDIT", "COUPLE_SHARE", "COUPLE_UNLINK", "SAFETY_DECISION", "DATA_EXPORT", "DATA_DELETE", "AI_GENERATION_DECISION", "LEGACY_TECHNICAL"],
     "unregisteredEvent": "REJECT",
     "requiredFields": ["event_id", "event_type", "schema_version", "occurred_at", "request_id", "trace_id", "actor_ref", "subject_ref", "source_module", "action_code", "result_code"],

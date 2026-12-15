@@ -8,7 +8,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 
 @Entity
-@Table(name = "data_lifecycle_operations", schema = "momna")
+@Table(name = "data_lifecycle_operations")
 public class DataLifecycleOperationEntity {
     @Id
     @Column(name = "operation_id")

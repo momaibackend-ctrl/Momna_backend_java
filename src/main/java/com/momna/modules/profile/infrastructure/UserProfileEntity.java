@@ -10,7 +10,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "user_profiles", schema = "momna")
+@Table(name = "user_profiles")
 public class UserProfileEntity {
     @Id
     @Column(name = "user_id")

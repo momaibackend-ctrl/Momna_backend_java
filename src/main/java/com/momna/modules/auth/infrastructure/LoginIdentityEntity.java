@@ -7,7 +7,6 @@ import java.time.Instant;
 @Entity
 @Table(
     name = "login_identities",
-    schema = "momna",
     uniqueConstraints = @UniqueConstraint(columnNames = {"provider", "provider_subject"})
 )
 public class LoginIdentityEntity {

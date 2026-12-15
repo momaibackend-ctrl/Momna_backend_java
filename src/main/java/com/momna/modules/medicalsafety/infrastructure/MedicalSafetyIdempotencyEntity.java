@@ -11,7 +11,7 @@ import org.hibernate.type.SqlTypes;
 
 /** The stored response of one global safety action, replayed for the same key and request. */
 @Entity
-@Table(name = "medical_safety_idempotency", schema = "momna")
+@Table(name = "medical_safety_idempotency")
 @IdClass(MedicalSafetyIdempotencyId.class)
 public class MedicalSafetyIdempotencyEntity {
     @Id

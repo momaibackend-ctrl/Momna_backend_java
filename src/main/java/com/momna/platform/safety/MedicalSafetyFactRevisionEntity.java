@@ -6,7 +6,7 @@ import java.util.UUID;
 
 /** Internal audit trail of user-initiated corrections to sensitive safety facts. */
 @Entity
-@Table(name = "medical_safety_fact_revisions", schema = "momna")
+@Table(name = "medical_safety_fact_revisions")
 public class MedicalSafetyFactRevisionEntity {
     @Id
     @Column(name = "revision_id")

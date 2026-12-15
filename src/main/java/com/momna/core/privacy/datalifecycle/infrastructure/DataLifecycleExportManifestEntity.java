@@ -5,7 +5,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Entity
-@Table(name = "data_lifecycle_export_manifests", schema = "momna")
+@Table(name = "data_lifecycle_export_manifests")
 public class DataLifecycleExportManifestEntity {
     @Id
     @Column(name = "operation_id")

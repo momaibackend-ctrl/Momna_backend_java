@@ -7,7 +7,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "context_purpose_policies", schema = "momna")
+@Table(name = "context_purpose_policies")
 @IdClass(ContextPurposePolicyId.class)
 public class ContextPurposePolicyEntity {
     @Id

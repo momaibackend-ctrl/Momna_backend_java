@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "consent_records", schema = "momna")
+@Table(name = "consent_records")
 public class ConsentRecordEntity {
     @Id
     private String id;

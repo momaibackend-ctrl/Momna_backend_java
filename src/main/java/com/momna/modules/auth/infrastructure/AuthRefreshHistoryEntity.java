@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "auth_refresh_history", schema = "momna")
+@Table(name = "auth_refresh_history")
 public class AuthRefreshHistoryEntity {
     @Id
     @Column(name = "refresh_hash")

@@ -1276,7 +1276,7 @@
     "unit": "./gradlew test",
     "integration": "PostgreSQL/Redis/MinIO services in exact-SHA CI",
     "contract": "FinalContractHandoverGateTest",
-    "migration": "V1..V15 zero-to-current plus isolated PostgreSQL backup/restore rehearsal",
+    "migration": "V1..V13 zero-to-current plus isolated PostgreSQL backup/restore rehearsal",
     "architecture": "ArchitectureDependencyTest + IntegrationContractGateTest",
     "security": "privacy/ACL/signed URL/provider-boundary/redaction tests",
     "load": "build/reports/core-be-21/load-baseline.json",

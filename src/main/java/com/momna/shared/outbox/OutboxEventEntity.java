@@ -7,7 +7,7 @@ import org.hibernate.type.SqlTypes;
 import java.util.Map;
 
 @Entity
-@Table(name = "transactional_outbox", schema = "momna")
+@Table(name = "transactional_outbox")
 public class OutboxEventEntity {
     @Id
     @Column(name = "event_id")

@@ -10,7 +10,6 @@ import org.hibernate.type.SqlTypes;
 @Entity
 @Table(
     name = "context_snapshots",
-    schema = "momna",
     uniqueConstraints = @UniqueConstraint(
         columnNames = {"user_id", "purpose_key", "purpose_version", "operation_id"}
     )

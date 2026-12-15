@@ -34,6 +34,7 @@ Required database settings:
 DATABASE_URL=jdbc:postgresql://localhost:5432/momna
 DATABASE_USER=...
 DATABASE_PASSWORD=...
+DATABASE_SCHEMA=momna   # optional, default momna; created on start-up if missing
 ```
 
 Then run:
@@ -45,8 +46,8 @@ Then run:
 ## Container
 
 ```bash
-docker build -t momna-backend-java .
-docker run --rm -p 8080:8080 --env-file .env momna-backend-java
+docker build -t momna-backend .
+docker run --rm -p 8080:8080 --env-file .env momna-backend
 ```
 
 ## Handoff
@@ -64,11 +65,15 @@ CI includes a reflection-based contract gate that verifies every path in both Op
 
 ## Database migrations
 
-All canonical migrations `V1` through `V42` are preserved under:
+Migrations live in `src/main/resources/db/liquibase/sql` and run on start-up through
+`db/changelog/db.changelog-master.yaml`, one changeset per file, `V00001` through `V00041`; the next one is `V00042`. Numbers have exactly five digits, so
+name order is version order, and each changeset id is its file name.
 
-`src/main/resources/db/liquibase/sql`
-
-Liquibase executes them through `db.changelog-master.yaml`. CI verifies that every migration version is present exactly once.
+The schema is named only in configuration: `DATABASE_SCHEMA` (default `momna`). The application creates it
+if missing, every connection uses it as `search_path`, and Liquibase keeps `databasechangelog` and
+`databasechangeloglock` in it. Migrations, entities and SQL in code never name a schema;
+`LiquibaseMigrationInventoryTest` enforces this and checks that every migration is listed in the changelog
+exactly once, in order.
 
 ## Main functional areas
 
@@ -118,5 +123,5 @@ follow-up #31).
 - Branch from `main`, open a pull request, merge when the build and tests are green.
 - Keep error bodies to the `ErrorEnvelope` schema (`code`, `message`, `requestId`, optional
   `fieldErrors`); use `ApiError`.
-- Schema changes go in a new Liquibase SQL file under `src/main/resources/db/liquibase/sql`;
-  never edit an applied one.
+- Schema changes go in a new Liquibase SQL file under `src/main/resources/db/liquibase/sql`, added
+  to the changelog; never edit an applied one, and never name the schema in it.

@@ -71,6 +71,7 @@ class AuthenticatedApiHttpE2eTest {
     @TestConfiguration(proxyBeanMethods = false)
     static class DeliveryConfig {
         @Bean
+        @org.springframework.context.annotation.Primary // SmtpEmailChallengeDelivery is also a bean
         EmailChallengeDelivery testEmailDelivery() {
             return (email, code) -> DELIVERED_CODE.set(code);
         }
@@ -665,7 +666,7 @@ class AuthenticatedApiHttpE2eTest {
             for (var entry : flow.path("screens")) {
                 String field=entry.path("fieldId").asText();
                 var row=jdbc.queryForMap("SELECT data_type, validation_schema::text AS schema "
-                    +"FROM momna.canonical_field_definitions WHERE field_id = ?",field);
+                    +"FROM canonical_field_definitions WHERE field_id = ?",field);
                 assertEquals(row.get("data_type"),entry.path("dataType").asText(),field);
                 var schema=json.readTree(String.valueOf(row.get("schema")));
                 var allowed=new java.util.HashSet<String>();
@@ -691,7 +692,7 @@ class AuthenticatedApiHttpE2eTest {
     }
 
     /**
-     * Design 270-8891 (postpartum v6, V41): without a birth date the onboarding asks the months since birth on a
+     * Design 270-8891 (postpartum v6, V39): without a birth date the onboarding asks the months since birth on a
      * wheel (less than a month, 1-11 months). The answer may be skipped; either way the onboarding completes.
      */
     @Test
@@ -1550,7 +1551,7 @@ class AuthenticatedApiHttpE2eTest {
 
         // Simulate clock passing the immutable session window through PostgreSQL,
         // then exercise the real public HTTP API rather than invoking a service.
-        jdbc.update("UPDATE momna.checkin_sessions SET window_closes_at = ? WHERE session_id = ?",
+        jdbc.update("UPDATE checkin_sessions SET window_closes_at = ? WHERE session_id = ?",
             java.sql.Timestamp.from(Instant.now().minusSeconds(30)),sessionId);
         var todayAfterExpiry=get("/api/v1/check-in/today",token);
         assertEquals(200,todayAfterExpiry.statusCode(),todayAfterExpiry.body());
@@ -1618,7 +1619,7 @@ class AuthenticatedApiHttpE2eTest {
         assertEquals(201,first.statusCode(),first.body());
         var state=json.readTree(first.body());
         assertEquals("DRAFT",state.path("status").asText());
-        jdbc.update("UPDATE momna.checkin_sessions SET window_closes_at = ? WHERE session_id = ?",
+        jdbc.update("UPDATE checkin_sessions SET window_closes_at = ? WHERE session_id = ?",
             java.sql.Timestamp.from(Instant.now().minusSeconds(30)),
             state.path("sessionId").asText());
         var resumed=postWithKey("/api/v1/check-in/sessions",request,token,
@@ -1670,7 +1671,7 @@ class AuthenticatedApiHttpE2eTest {
         assertEquals(200,same.statusCode(),same.body());
         assertEquals(json.readTree(first.body()).path("sessionId").asText(),
             json.readTree(same.body()).path("sessionId").asText());
-        jdbc.update("UPDATE momna.checkin_sessions SET window_closes_at = ? WHERE session_id = ?",
+        jdbc.update("UPDATE checkin_sessions SET window_closes_at = ? WHERE session_id = ?",
             java.sql.Timestamp.from(Instant.now().minusSeconds(30)),
             json.readTree(first.body()).path("sessionId").asText());
         var expiredReplay=postWithKey("/api/v1/check-in/sessions",
@@ -1972,7 +1973,7 @@ class AuthenticatedApiHttpE2eTest {
         assertEquals(200,revised.statusCode(),revised.body());
         assertEquals("QUESTION",route(json.readTree(revised.body()),"R10").path("state").asText(),
             "a correction asks the questions the YES had made unnecessary");
-        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM momna.medical_safety_fact_revisions "
+        assertEquals(1,jdbc.queryForObject("SELECT count(*) FROM medical_safety_fact_revisions "
             +"WHERE session_id = ? AND fact_code = 'F_FLUID_LEAK'",Integer.class,
             checkin.initial().path("sessionId").asText()));
     }
@@ -1998,7 +1999,7 @@ class AuthenticatedApiHttpE2eTest {
         var checkin=startMorningCheckin(LifecyclePeriod.POSTPARTUM,"safety-expired");
         var blocked=answerAll(checkin,2);
         assertNotNull(route(blocked,"R12"),blocked.path("safety").toString());
-        jdbc.update("UPDATE momna.checkin_sessions SET window_closes_at = ? WHERE session_id = ?",
+        jdbc.update("UPDATE checkin_sessions SET window_closes_at = ? WHERE session_id = ?",
             java.sql.Timestamp.from(Instant.now().minusSeconds(30)),
             checkin.initial().path("sessionId").asText());
         var held=get(checkin.root(),checkin.token());

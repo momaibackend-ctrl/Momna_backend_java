@@ -5,7 +5,7 @@ import com.momna.core.privacy.datalifecycle.*;
 import jakarta.persistence.*;
 
 @Entity
-@Table(name = "data_lifecycle_policies", schema = "momna")
+@Table(name = "data_lifecycle_policies")
 @IdClass(DataLifecyclePolicyId.class)
 public class DataLifecyclePolicyEntity {
     @Id

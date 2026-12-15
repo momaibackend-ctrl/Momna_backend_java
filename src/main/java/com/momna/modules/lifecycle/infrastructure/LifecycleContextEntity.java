@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "lifecycle_contexts", schema = "momna")
+@Table(name = "lifecycle_contexts")
 public class LifecycleContextEntity {
     @Id
     private String id;

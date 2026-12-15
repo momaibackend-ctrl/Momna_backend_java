@@ -64,6 +64,7 @@ class MyDayHttpE2eTest {
     @TestConfiguration(proxyBeanMethods = false)
     static class TestSources {
         @Bean
+        @org.springframework.context.annotation.Primary // SmtpEmailChallengeDelivery is also a bean
         EmailChallengeDelivery testEmailDelivery() {
             return (email, code) -> DELIVERED_CODE.set(code);
         }
@@ -125,7 +126,7 @@ class MyDayHttpE2eTest {
         assertEquals(200, again.statusCode(), again.body());
         assertEquals(day.path("myDayId").asText(), json.readTree(again.body()).path("myDayId").asText());
         assertEquals(1, jdbc.queryForObject(
-            "SELECT count(*) FROM momna.my_days WHERE user_id = ?", Integer.class, user.userId()));
+            "SELECT count(*) FROM my_days WHERE user_id = ?", Integer.class, user.userId()));
 
         assertEquals("READY", day.path("status").asText());
         var today = get("/api/v1/my-day/today", user.token());
@@ -154,9 +155,9 @@ class MyDayHttpE2eTest {
         assertEquals("NOT_GENERATED", json.readTree(strangerToday.body()).path("state").asText());
         assertTrue(json.readTree(strangerToday.body()).path("myDay").isNull());
         assertEquals(401, get("/api/v1/my-day/" + day.path("myDayId").asText(), null).statusCode());
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM momna.transactional_outbox " +
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM transactional_outbox " +
             "WHERE event_type = 'MyDayGenerated' AND payload->>'myDayId' = ?", Integer.class, day.path("myDayId").asText()));
-        var payload = jdbc.queryForObject("SELECT payload::text FROM momna.transactional_outbox " +
+        var payload = jdbc.queryForObject("SELECT payload::text FROM transactional_outbox " +
             "WHERE event_type = 'MyDayGenerated' AND payload->>'myDayId' = ?", String.class, day.path("myDayId").asText());
         assertFalse(payload.contains("Fixture"), "events must not carry card content: " + payload);
     }
@@ -199,9 +200,9 @@ class MyDayHttpE2eTest {
         var later = json.readTree(post("/api/v1/my-day/generate", user).body());
         assertEquals(day.path("myDayId").asText(), later.path("myDayId").asText());
         assertEquals(2, later.path("progress").path("completed").asInt() + later.path("progress").path("skipped").asInt());
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM momna.transactional_outbox " +
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM transactional_outbox " +
             "WHERE event_type = 'MyDayCardCompleted' AND payload->>'myDayId' = ?", Integer.class, day.path("myDayId").asText()));
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM momna.transactional_outbox " +
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM transactional_outbox " +
             "WHERE event_type = 'MyDayCardSkipped' AND payload->>'myDayId' = ?", Integer.class, day.path("myDayId").asText()));
 
         // "Mark as Not Completed" (design D-7): a mark can be taken back and given again.
@@ -225,7 +226,7 @@ class MyDayHttpE2eTest {
             assertEquals(200, updated.statusCode(), updated.body());
             revisionNow = json.readTree(updated.body()).path("revision").asLong();
         }
-        var completion = jdbc.queryForList("SELECT payload::text AS p FROM momna.transactional_outbox " +
+        var completion = jdbc.queryForList("SELECT payload::text AS p FROM transactional_outbox " +
             "WHERE event_type = 'MyDayCompleted' AND payload->>'myDayId' = ?", day.path("myDayId").asText());
         assertEquals(1, completion.size());
         var completionPayload = json.readTree((String) completion.get(0).get("p"));
@@ -271,10 +272,10 @@ class MyDayHttpE2eTest {
         } finally {
             SOURCE_DOWN.set(false);
         }
-        assertNull(jdbc.queryForObject("SELECT consumed_by_ref FROM momna.checkin_sessions WHERE session_id = ?",
+        assertNull(jdbc.queryForObject("SELECT consumed_by_ref FROM checkin_sessions WHERE session_id = ?",
             String.class, session.path("sessionId").asText()));
         assertEquals(0, jdbc.queryForObject(
-            "SELECT count(*) FROM momna.my_days WHERE user_id = ?", Integer.class, user.userId()));
+            "SELECT count(*) FROM my_days WHERE user_id = ?", Integer.class, user.userId()));
 
         var created = post("/api/v1/my-day/generate", user);
         assertEquals(201, created.statusCode(), created.body());
@@ -289,7 +290,7 @@ class MyDayHttpE2eTest {
         assertEquals("PERSONAL", day.path("kind").asText());
         assertEquals("Personal", day.path("badge").asText());
         assertEquals(day.path("myDayId").asText(), jdbc.queryForObject(
-            "SELECT consumed_by_ref FROM momna.checkin_sessions WHERE session_id = ?",
+            "SELECT consumed_by_ref FROM checkin_sessions WHERE session_id = ?",
             String.class, session.path("sessionId").asText()));
     }
 
@@ -341,7 +342,7 @@ class MyDayHttpE2eTest {
         assertFalse(created.body().contains("adult_pain_high"));
         assertTrue(day.path("healthNote").isNull(), "an ordinary day has no doctor advice: " + day.path("healthNote"));
         assertEquals(key.fingerprint(), jdbc.queryForObject(
-            "SELECT provenance->'template'->>'fingerprint' FROM momna.my_days WHERE my_day_id = ?", String.class,
+            "SELECT provenance->'template'->>'fingerprint' FROM my_days WHERE my_day_id = ?", String.class,
             day.path("myDayId").asText()));
     }
 
@@ -447,7 +448,7 @@ class MyDayHttpE2eTest {
     }
 
     private Instant r18PausedUntil(User user) {
-        return jdbc.queryForObject("SELECT cooldown_until FROM momna.medical_safety_route_states "
+        return jdbc.queryForObject("SELECT cooldown_until FROM medical_safety_route_states "
             + "WHERE user_id = ? AND route_id = 'R18'", java.sql.Timestamp.class, user.userId()).toInstant();
     }
 
@@ -503,7 +504,7 @@ class MyDayHttpE2eTest {
             assertEquals(404, foreign.statusCode(), path + " " + foreign.body());
             assertEquals("SAFETY_ROUTE_NOT_FOUND", json.readTree(foreign.body()).path("code").asText());
         }
-        assertEquals("QUESTION", jdbc.queryForObject("SELECT state FROM momna.medical_safety_route_states "
+        assertEquals("QUESTION", jdbc.queryForObject("SELECT state FROM medical_safety_route_states "
             + "WHERE user_id = ? AND route_id = 'R18'", String.class, user.userId()));
         var key = "r18-skip-" + UUID.randomUUID();
         var skipped = postWithKey("/api/v1/medical-safety/routes/R18/skip", "{}", user, key);
@@ -535,7 +536,7 @@ class MyDayHttpE2eTest {
             json.createObjectNode().put("signal", "POSTCOITAL_BLEED").toString(), user, "cal-" + UUID.randomUUID());
         assertEquals(422, refused.statusCode(), refused.body());
         // 18 certain by birth year: year + 19 <= current year.
-        jdbc.update("UPDATE momna.user_profiles SET birth_year = ? WHERE user_id = ?",
+        jdbc.update("UPDATE user_profiles SET birth_year = ? WHERE user_id = ?",
             java.time.LocalDate.now(java.time.ZoneOffset.UTC).getYear() - 19, user.userId());
         assertTrue(json.readTree(get("/api/v1/medical-safety/calendar/settings", user.token()).body())
             .path("afterSexToggle").asBoolean());
@@ -623,7 +624,7 @@ class MyDayHttpE2eTest {
         var myDayId = created.path("myDayId").asText();
         assertTrue(created.path("healthNote").isNull(), created.toString());
 
-        jdbc.update("UPDATE momna.my_days SET provenance = jsonb_set(provenance, '{template}', "
+        jdbc.update("UPDATE my_days SET provenance = jsonb_set(provenance, '{template}', "
             + "coalesce(provenance->'template', '{}'::jsonb) || '{\"healthLevel\": \"PROMPT\"}'::jsonb) "
             + "WHERE my_day_id = ?", myDayId);
         var note = json.readTree(get("/api/v1/my-day/today", user.token()).body()).path("myDay").path("healthNote");
@@ -632,7 +633,7 @@ class MyDayHttpE2eTest {
         assertEquals("Momna offers guidance, not a diagnosis, and doesn't replace your doctor.",
             note.path("disclaimer").asText());
 
-        jdbc.update("UPDATE momna.my_days SET provenance = jsonb_set(provenance, '{template,healthLevel}', "
+        jdbc.update("UPDATE my_days SET provenance = jsonb_set(provenance, '{template,healthLevel}', "
             + "'\"URGENT\"'::jsonb) WHERE my_day_id = ?", myDayId);
         var urgent = json.readTree(get("/api/v1/my-day/today", user.token()).body()).path("myDay").path("healthNote");
         assertEquals("URGENT", urgent.path("level").asText(), urgent.toString());
@@ -714,7 +715,7 @@ class MyDayHttpE2eTest {
             assertEquals("NOT_GENERATED", json.readTree(get("/api/v1/my-day/today", second.token()).body())
                 .path("state").asText());
             assertEquals(0, jdbc.queryForObject(
-                "SELECT count(*) FROM momna.my_days WHERE user_id = ?", Integer.class, second.userId()));
+                "SELECT count(*) FROM my_days WHERE user_id = ?", Integer.class, second.userId()));
         } finally {
             SOURCE_DOWN.set(false);
         }
@@ -755,7 +756,7 @@ class MyDayHttpE2eTest {
             user, "sub-" + UUID.randomUUID());
         assertEquals(409, submit.statusCode(), submit.body());
         assertEquals("CHECKIN_MORNING_PLAN_ALREADY_SET", code(submit));
-        assertNull(jdbc.queryForObject("SELECT consumed_by_ref FROM momna.checkin_sessions WHERE session_id = ?",
+        assertNull(jdbc.queryForObject("SELECT consumed_by_ref FROM checkin_sessions WHERE session_id = ?",
             String.class, draft.path("sessionId").asText()));
         assertEquals(1, generationCalls(user));
     }
@@ -803,7 +804,7 @@ class MyDayHttpE2eTest {
         assertEquals(java.time.LocalDate.parse(personal.path("localDate").asText()).minusDays(1).toString(),
             sources.get(0).path("sourceLocalDate").asText());
         assertEquals(personal.path("myDayId").asText(), jdbc.queryForObject(
-            "SELECT consumed_by_ref FROM momna.checkin_sessions WHERE user_id = ? AND phase = 'EVENING'",
+            "SELECT consumed_by_ref FROM checkin_sessions WHERE user_id = ? AND phase = 'EVENING'",
             String.class, evening.userId()));
     }
 
@@ -821,7 +822,7 @@ class MyDayHttpE2eTest {
         var second = json.readTree(get("/api/v1/my-day/today", user.token()).body());
         assertEquals(first.path("myDay").path("myDayId").asText(), second.path("myDay").path("myDayId").asText());
         assertEquals(1, generationCalls(user));
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM momna.my_days WHERE user_id = ?",
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM my_days WHERE user_id = ?",
             Integer.class, user.userId()));
 
         var down = user(LifecyclePeriod.CYCLE, "myday-auto-down", true);
@@ -833,7 +834,7 @@ class MyDayHttpE2eTest {
             assertEquals("NOT_GENERATED", failedJson.path("state").asText());
             assertEquals("We couldn't prepare your plan. Please try again.", failedJson.path("generationFailure").asText());
             assertEquals("GENERAL", failedJson.path("planChoice").path("secondary").asText());
-            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM momna.my_days WHERE user_id = ?",
+            assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM my_days WHERE user_id = ?",
                 Integer.class, down.userId()));
         } finally {
             SOURCE_DOWN.set(false);
@@ -899,7 +900,7 @@ class MyDayHttpE2eTest {
     }
 
     private int outboxCount(String eventType, String myDayId) {
-        return jdbc.queryForObject("SELECT count(*) FROM momna.transactional_outbox " +
+        return jdbc.queryForObject("SELECT count(*) FROM transactional_outbox " +
             "WHERE event_type = ? AND payload->>'myDayId' = ?", Integer.class, eventType, myDayId);
     }
 

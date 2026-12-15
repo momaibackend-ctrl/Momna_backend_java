@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "content_objects", schema = "momna")
+@Table(name = "content_objects")
 public class ContentObjectEntity {
     @Id
     @Column(name = "content_id")

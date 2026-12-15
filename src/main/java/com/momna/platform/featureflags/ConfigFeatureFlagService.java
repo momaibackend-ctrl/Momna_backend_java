@@ -50,8 +50,8 @@ public class ConfigFeatureFlagService {
             select d.config_key,d.value_type,d.owner,d.required,d.bootstrap_allowed,
                    v.version,v.schema_version,v.value_type as version_value_type,
                    v.value_json,v.status,v.valid_from,v.valid_until,v.row_version
-            from momna.config_definitions d
-            join momna.config_versions v on v.config_key=d.config_key
+            from config_definitions d
+            join config_versions v on v.config_key=d.config_key
             where d.config_key=? and v.environment=? and v.status='PUBLISHED'
               and v.valid_from<=? and (v.valid_until is null or ?>v.valid_from and ?<v.valid_until)
             order by v.version desc
@@ -91,7 +91,7 @@ public class ConfigFeatureFlagService {
         }
 
         var definitionExists = Boolean.TRUE.equals(jdbc.queryForObject(
-            "select exists(select 1 from momna.feature_flag_definitions where flag_key=?)",
+            "select exists(select 1 from feature_flag_definitions where flag_key=?)",
             Boolean.class,
             flagKey
         ));
@@ -204,8 +204,8 @@ public class ConfigFeatureFlagService {
         var keys = jdbc.query(
             """
             select d.flag_key
-            from momna.feature_flag_definitions d
-            join momna.feature_flag_versions v on v.flag_key=d.flag_key
+            from feature_flag_definitions d
+            join feature_flag_versions v on v.flag_key=d.flag_key
             where d.module_id=? and v.environment=? and v.status='PUBLISHED'
               and v.valid_from<=? and (v.valid_until is null or ?<v.valid_until)
             order by v.version desc
@@ -237,7 +237,7 @@ public class ConfigFeatureFlagService {
     ) {
         var rows = jdbc.query(
             """
-            select * from momna.feature_flag_versions
+            select * from feature_flag_versions
             where flag_key=? and environment=? and status='PUBLISHED'
               and valid_from<=? and (valid_until is null or ?<valid_until)
             order by version desc
@@ -255,7 +255,7 @@ public class ConfigFeatureFlagService {
     private FlagVersion exactFlagVersion(String key, ConfigEnvironment environment, int version) {
         var rows = jdbc.query(
             """
-            select * from momna.feature_flag_versions
+            select * from feature_flag_versions
             where flag_key=? and environment=? and version=?
             """,
             (rs, rowNum) -> flagVersion(rs),
@@ -269,7 +269,7 @@ public class ConfigFeatureFlagService {
     private Segment findSegment(String id, ConfigEnvironment environment, Instant at) {
         var rows = jdbc.query(
             """
-            select * from momna.feature_flag_segments
+            select * from feature_flag_segments
             where segment_id=? and environment=? and status='PUBLISHED'
               and valid_from<=? and (valid_until is null or ?<valid_until)
             order by version desc

@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "auth_accounts", schema = "momna")
+@Table(name = "auth_accounts")
 public class AuthAccountEntity {
     @Id
     @Column(name = "user_id")

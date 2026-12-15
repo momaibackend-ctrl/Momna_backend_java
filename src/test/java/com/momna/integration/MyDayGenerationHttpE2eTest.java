@@ -78,6 +78,7 @@ class MyDayGenerationHttpE2eTest {
     @TestConfiguration(proxyBeanMethods = false)
     static class TestSources {
         @Bean
+        @org.springframework.context.annotation.Primary // SmtpEmailChallengeDelivery is also a bean
         EmailChallengeDelivery testEmailDelivery() {
             return (email, code) -> DELIVERED_CODE.set(code);
         }
@@ -143,12 +144,12 @@ class MyDayGenerationHttpE2eTest {
         assertTrue(userPrompt.contains("checkin_used: false\n"), "a standard plan used no Check-in");
         assertTrue(userPrompt.contains("TODAY BRIEF RULES"), userPrompt);
         assertEquals("openai-compatible/stub-model#1", stored.modelRef());
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM momna.my_day_template_cache " +
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM my_day_template_cache " +
             "WHERE template_fingerprint = ?", Integer.class, stored.cacheKey()));
-        var templateColumns = jdbc.queryForObject("SELECT row_to_json(t)::text FROM momna.my_day_template_cache t " +
+        var templateColumns = jdbc.queryForObject("SELECT row_to_json(t)::text FROM my_day_template_cache t " +
             "WHERE template_fingerprint = ?", String.class, stored.cacheKey());
         assertFalse(templateColumns.contains(first.userId()), "the template is anonymous");
-        var ledger = jdbc.queryForList("SELECT subject_hash, purpose, cost_micros FROM momna.ai_cost_ledger " +
+        var ledger = jdbc.queryForList("SELECT subject_hash, purpose, cost_micros FROM ai_cost_ledger " +
             "WHERE request_id LIKE 'myday:%'");
         assertFalse(ledger.isEmpty());
         assertTrue(ledger.stream().noneMatch(r -> first.userId().equals(r.get("subject_hash"))));
@@ -173,9 +174,9 @@ class MyDayGenerationHttpE2eTest {
         assertEquals(503, failed.statusCode(), failed.body());
         assertEquals("MY_DAY_GENERATION_TEMPORARILY_UNAVAILABLE", JSON.readTree(failed.body()).path("code").asText());
         assertEquals(before + 2, CALLS.size(), "one retry");
-        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM momna.my_days WHERE user_id = ?", Integer.class,
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM my_days WHERE user_id = ?", Integer.class,
             user.userId()));
-        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM momna.my_day_template_cache WHERE life_mode = 'menopause'",
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM my_day_template_cache WHERE life_mode = 'menopause'",
             Integer.class), "an invalid answer is never cached");
 
         SCRIPT.add("EIGHT_CARDS");
@@ -211,7 +212,7 @@ class MyDayGenerationHttpE2eTest {
     private record Row(String cardSource, String promptVersion, String modelRef, String cacheKey) {}
 
     private Row row(User user) {
-        return jdbc.queryForObject("SELECT card_source, prompt_version, model_ref, cache_key FROM momna.my_days " +
+        return jdbc.queryForObject("SELECT card_source, prompt_version, model_ref, cache_key FROM my_days " +
             "WHERE user_id = ?", (rs, n) -> new Row(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4)),
             user.userId());
     }

@@ -9,7 +9,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "flow_answers", schema = "momna")
+@Table(name = "flow_answers")
 public class FlowAnswerEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

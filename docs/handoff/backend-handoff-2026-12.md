@@ -66,27 +66,38 @@ Docs: `docs/myday/generation-runtime.md`, `docs/myday/Momna-MyDay-LLM-Spec-All7-
 
 ## 2. Migrations
 
+> **Update, 10.12.2026:** the migrations no longer name a schema, and the databases were recreated. The schema is set
+> only by `DATABASE_SCHEMA` (default `momna`), which the application creates and which also holds Liquibase's own
+> tables.
+>
+> **Update, 14.12.2026:** the migration baseline was rebuilt for databases created from scratch. The two inert
+> migrations (the old V1, which used to create the schema, and the old V8, an empty timeline placeholder) were removed
+> and the rest renumbered: the old V2–V7 are now V1–V6, the old V9–V43 are now V7–V41. Files are numbered with five
+> digits (`V00001__...`), so name order is version order, and each changeset id is its file name. Short forms in this
+> document and in comments (V25, V39) mean `V00025`, `V00039`. A database migrated before this change cannot be
+> upgraded; recreate it.
+
 Liquibase applies them on start-up through `src/main/resources/db/changelog/db.changelog-master.yaml`, in file order:
-`V1` → `V43`, one changeset each. `spring.jpa.hibernate.ddl-auto=validate`. Never edit an applied file; add the next
-`V44`.
+`V00001` → `V00041`, one changeset each, id = file name. `spring.jpa.hibernate.ddl-auto=validate`. Never edit an
+applied file; add the next `V00042`.
 
-`LiquibaseMigrationInventoryTest` checks that every version from 1 to the latest exists exactly once. Update its
-count with each new migration.
+`LiquibaseMigrationInventoryTest` checks that file names carry five-digit versions running from 1 without gaps, that the changelog lists each file
+once, in order, with the file name as changeset id, and that no migration, entity or SQL in code names a schema.
 
-Field registry changes are additive and versioned (V27): a changed field gets the next `definition_version`, and
-the old version stays in `canonical_field_definition_versions`. Examples: V33, V39, V41.
+Field registry changes are additive and versioned (V25): a changed field gets the next `definition_version`, and
+the old version stays in `canonical_field_definition_versions`. Examples: V31, V37, V39.
 
 | Range | Area |
 |---|---|
-| V1–V16 | Core schema: platform jobs, objects, identity/profile, lifecycle, field registry, timeline, flow engine, context, content, notifications, data lifecycle, audit, flags, flow indexes |
-| V17–V27, V33, V34, V37–V39, V41 | Onboarding field registry: router, seven periods, structured types, versioned registry, feeding, behavior choices, exclusive answers, time since birth |
-| V28, V29 | Auth sessions, billing |
-| V30, V35, V36 | Check-in persistence; medical safety route states and global entries |
-| V31, V32, V40 | My Day: durable day, shared cache removal, template cache and AI cost ledger |
-| V42 | `user_profiles.birth_year`, field `profile.birth_year` |
-| V43 | `my_days.today_brief` (My Day prompts v1.3) |
+| V1–V14 | Core schema: platform jobs, objects, identity/profile, lifecycle, field registry, flow engine, context, content, notifications, data lifecycle, audit, flags, flow indexes |
+| V15–V25, V31, V32, V35–V37, V39 | Onboarding field registry: router, seven periods, structured types, versioned registry, feeding, behavior choices, exclusive answers, time since birth |
+| V26, V27 | Auth sessions, billing |
+| V28, V33, V34 | Check-in persistence; medical safety route states and global entries |
+| V29, V30, V38 | My Day: durable day, shared cache removal, template cache and AI cost ledger |
+| V40 | `user_profiles.birth_year`, field `profile.birth_year` |
+| V41 | `my_days.today_brief` (My Day prompts v1.3) |
 
-Your calendar migrations start at `V44`.
+Your calendar migrations start at `V00042`.
 
 ## 3. Tests
 

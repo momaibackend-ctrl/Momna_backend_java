@@ -45,7 +45,7 @@ public final class MyDayOverlayAdapter {
 
     /**
      * PST_FEEDING (MOMNA-561, Product decision 24.11.2026), the seven canonical codes registered in the
-     * Canonical Field Registry (V33), answered per baby.
+     * Canonical Field Registry (V31), answered per baby.
      */
     public static final Set<String> FEEDING_CODES = Set.of("nursing_at_breast", "pumped_breast_milk",
         "combination_feeding", "infant_formula", "tube_or_medically_supported", "feeding_plan_changing",

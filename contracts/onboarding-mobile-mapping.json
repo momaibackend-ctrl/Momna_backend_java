@@ -4,7 +4,7 @@
   "generated": "2026-11-26",
   "sources": {
     "app": "momna-mobile tools/onboarding-content/onboarding-content.json (Figma), corrected by MOMNA-1331",
-    "server": "StandardFlowDefinitionCatalog and the canonical field registry (V17–V38)"
+    "server": "StandardFlowDefinitionCatalog and the canonical field registry (V15–V36)"
   },
   "rules": [
     "Send every option by its code, never by its position in the list.",

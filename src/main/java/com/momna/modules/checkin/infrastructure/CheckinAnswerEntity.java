@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "checkin_answers", schema = "momna")
+@Table(name = "checkin_answers")
 @IdClass(CheckinAnswerId.class)
 public class CheckinAnswerEntity {
     @Id

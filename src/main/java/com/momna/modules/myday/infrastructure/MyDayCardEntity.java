@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "my_day_cards", schema = "momna")
+@Table(name = "my_day_cards")
 @IdClass(MyDayCardId.class)
 public class MyDayCardEntity {
     @Id

@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.LocalTime;
 
 @Entity
-@Table(name = "notification_preferences", schema = "momna")
+@Table(name = "notification_preferences")
 @IdClass(NotificationPreferenceId.class)
 public class NotificationPreferenceEntity {
     @Id

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;
 
-/** WB1 (day 28 to 42 after birth) estimates the birth from the middle of the month on the design's wheel (V41). */
+/** WB1 (day 28 to 42 after birth) estimates the birth from the middle of the month on the design's wheel (V39). */
 class MedicalSafetyBirthRangeTest {
     @Test
     void eachMonthHasItsMiddleAndTheOthersNone() {
@@ -13,7 +13,7 @@ class MedicalSafetyBirthRangeTest {
             assertEquals(month * 30 + 15, MedicalSafetyApplicationService.rangeMiddleDays("month_" + month));
         }
         assertNull(MedicalSafetyApplicationService.rangeMiddleDays("month_12"));
-        assertNull(MedicalSafetyApplicationService.rangeMiddleDays("m1_3"), "the V39 ranges are gone");
+        assertNull(MedicalSafetyApplicationService.rangeMiddleDays("m1_3"), "the V37 ranges are gone");
         assertNull(MedicalSafetyApplicationService.rangeMiddleDays("more_than_year"));
     }
 }

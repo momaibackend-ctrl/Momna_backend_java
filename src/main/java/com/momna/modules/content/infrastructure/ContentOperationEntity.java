@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "content_operations", schema = "momna")
+@Table(name = "content_operations")
 public class ContentOperationEntity {
     @Id
     @Column(name = "idempotency_key")

@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 
@@ -28,6 +30,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class MyDayMaterializationService implements MyDayMaterializationPort {
     public static final String GENERATION_POLICY_VERSION = "myday.generation.v1";
+    private static final Logger log = LoggerFactory.getLogger(MyDayMaterializationService.class);
 
     private final MyDayRepository days;
     private final MyDayCardRepository cards;
@@ -77,7 +80,7 @@ public class MyDayMaterializationService implements MyDayMaterializationPort {
         var lifeMode = MyDayCards.LIFE_MODES.get(periodCode);
         var language = language(command.userId());
         // An unavailable source or an invalid answer is never shown: 503 "not ready yet", retry.
-        // There is no cross-user fallback of stored days. Only the anonymous template cache (V40, keyed by
+        // There is no cross-user fallback of stored days. Only the anonymous template cache (V38, keyed by
         // MyDayTemplateKey: no user, no Check-in details) is shared, inside the card source. See MOMNA-849.
         MyDayCards.GeneratedDay generated;
         Template template;
@@ -90,7 +93,12 @@ public class MyDayMaterializationService implements MyDayMaterializationPort {
                 command.orchestrationId(), command.baseline().share(), command.sources(), command.adjustments(),
                 template.key(), template.overlays().activations()));
             MyDayCards.requireComplete(generated.cards());
+        } catch (MyDayException failure) {
+            // Expected outcomes (no source, model unavailable, invalid answer); the card source logs them.
+            throw notReady();
         } catch (RuntimeException failure) {
+            // Anything else is a defect or an infrastructure fault: still 503 for the user, but never silent.
+            log.warn("myday.materialization failed life_mode={}", lifeMode, failure);
             throw notReady();
         }
 

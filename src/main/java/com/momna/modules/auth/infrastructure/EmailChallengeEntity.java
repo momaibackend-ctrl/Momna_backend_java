@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "auth_email_challenges", schema = "momna")
+@Table(name = "auth_email_challenges")
 public class EmailChallengeEntity {
     @Id
     @Column(name = "challenge_id")

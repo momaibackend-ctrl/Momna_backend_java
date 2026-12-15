@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "flow_operation_results", schema = "momna")
+@Table(name = "flow_operation_results")
 @IdClass(FlowOperationResultId.class)
 public class FlowOperationResultEntity {
     @Id

@@ -5,7 +5,7 @@ import jakarta.persistence.*;
 import java.time.Instant;
 
 @Entity
-@Table(name = "platform_object_metadata", schema = "momna")
+@Table(name = "platform_object_metadata")
 @IdClass(ObjectMetadataId.class)
 public class ObjectMetadataEntity {
     @Id

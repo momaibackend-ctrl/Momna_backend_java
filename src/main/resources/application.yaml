@@ -1,0 +1,84 @@
+server:
+  port: ${PORT:8080}
+
+spring:
+  application:
+    name: momna-backend
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USER}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: ${DATABASE_MAX_POOL_SIZE:10}
+      # Every connection works in the application schema (pgjdbc sets search_path to it), so SQL
+      # migrations, entities and native queries name no schema.
+      schema: ${momna.database.schema}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.default_schema: ${momna.database.schema}
+  liquibase:
+    change-log: classpath:/db/changelog/db.changelog-master.yaml
+    # The migrations and Liquibase's own tables (databasechangelog, databasechangeloglock) live in
+    # the application schema. DatabaseSchemaConfiguration creates it before Liquibase runs.
+    default-schema: ${momna.database.schema}
+    liquibase-schema: ${momna.database.schema}
+  mail:
+    host: ${SMTP_HOST:127.0.0.1}
+    port: ${SMTP_PORT:1026}
+    username: ${SMTP_USERNAME:}
+    password: ${SMTP_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: ${SMTP_AUTH:false}
+          starttls:
+            enable: ${SMTP_STARTTLS_ENABLE:false}
+            required: ${SMTP_STARTTLS_REQUIRED:false}
+    default-encoding: UTF-8
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+momna:
+  environment: ${MOMNA_ENV:local}
+  role: ${MOMNA_ROLE:api}
+  default-locale: ${MOMNA_DEFAULT_LOCALE:en-US}
+  default-timezone: ${MOMNA_DEFAULT_TIMEZONE:UTC}
+
+  database:
+    # The one place the PostgreSQL schema is named. Connections, Hibernate and Liquibase read it;
+    # migrations, entities and SQL in code never name a schema.
+    schema: ${DATABASE_SCHEMA:momna}
+
+  object-storage:
+    enabled: ${MOMNA_OBJECT_STORAGE_ENABLED:false}
+    endpoint: ${OBJECT_STORAGE_ENDPOINT:}
+    region: ${OBJECT_STORAGE_REGION:}
+    access-key-id: ${OBJECT_STORAGE_ACCESS_KEY_ID:}
+    secret-access-key: ${OBJECT_STORAGE_SECRET_ACCESS_KEY:}
+    diary-bucket: ${OBJECT_STORAGE_DIARY_BUCKET:}
+    medical-bucket: ${OBJECT_STORAGE_MEDICAL_BUCKET:}
+
+  redis:
+    enabled: ${MOMNA_REDIS_ENABLED:false}
+    url: ${REDIS_URL:}
+    prefix: ${MOMNA_REDIS_PREFIX:momna}
+
+  email:
+    from: ${SMTP_FROM:no-reply@momna.local}
+
+  # My Day generation (MOMNA-849). Off until a provider is configured; off, My Day answers 503.
+  # The API key comes from the environment only and is never logged.
+  ai:
+    provider:
+      base-url: ${MOMNA_AI_BASE_URL:}
+      api-key: ${MOMNA_AI_API_KEY:}
+      timeout: ${MOMNA_AI_TIMEOUT:15s}
+    myday:
+      enabled: ${MOMNA_AI_MYDAY_ENABLED:false}
+      model: ${MOMNA_AI_MYDAY_MODEL:gpt-4.1-mini}

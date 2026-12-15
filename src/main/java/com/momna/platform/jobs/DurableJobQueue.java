@@ -42,7 +42,7 @@ public class DurableJobQueue {
         var id = UUID.randomUUID();
         var inserted = jdbc.update(
             """
-            insert into momna.platform_jobs(
+            insert into platform_jobs(
                 id,job_type,payload_ref,idempotency_key,payload_schema_version,status,
                 attempts,max_attempts,retry_backoff_ms,trace_id,created_at
             ) values (?,?,?,?,?,'QUEUED',0,?,?,?,now())
@@ -71,7 +71,7 @@ public class DurableJobQueue {
 
         var selected = jdbc.query(
             """
-            select * from momna.platform_jobs
+            select * from platform_jobs
             where attempts < max_attempts
               and (
                 (status in ('QUEUED','RETRY_WAIT') and (retry_at is null or retry_at<=now()))
@@ -88,7 +88,7 @@ public class DurableJobQueue {
         var current = selected.getFirst();
         jdbc.update(
             """
-            update momna.platform_jobs
+            update platform_jobs
             set status='RUNNING',
                 attempts=attempts+1,
                 started_at=coalesce(started_at,now()),
@@ -108,7 +108,7 @@ public class DurableJobQueue {
     public void complete(UUID jobId, String resultRef, Instant finishedAt) {
         jdbc.update(
             """
-            update momna.platform_jobs
+            update platform_jobs
             set status='SUCCEEDED',
                 result_ref=?,
                 failure_code=null,
@@ -141,7 +141,7 @@ public class DurableJobQueue {
 
         jdbc.update(
             """
-            update momna.platform_jobs
+            update platform_jobs
             set status=?,
                 retry_at=?,
                 finished_at=?,
@@ -163,7 +163,7 @@ public class DurableJobQueue {
     public boolean cancel(UUID jobId) {
         return jdbc.update(
             """
-            update momna.platform_jobs
+            update platform_jobs
             set status='CANCELLED', finished_at=now()
             where id=? and status in ('QUEUED','RETRY_WAIT')
             """,
@@ -183,7 +183,7 @@ public class DurableJobQueue {
     @Transactional(readOnly = true)
     public JobRecord find(UUID jobId) {
         var values = jdbc.query(
-            "select * from momna.platform_jobs where id=?",
+            "select * from platform_jobs where id=?",
             (rs, rowNum) -> map(rs),
             jobId
         );
@@ -193,7 +193,7 @@ public class DurableJobQueue {
 
     private JobRecord byIdempotencyKey(String idempotencyKey) {
         var values = jdbc.query(
-            "select * from momna.platform_jobs where idempotency_key=?",
+            "select * from platform_jobs where idempotency_key=?",
             (rs, rowNum) -> map(rs),
             idempotencyKey
         );

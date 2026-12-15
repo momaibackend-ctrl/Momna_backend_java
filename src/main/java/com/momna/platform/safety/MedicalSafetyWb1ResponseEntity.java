@@ -5,7 +5,7 @@ import java.time.Instant;
 
 /** Single non-recurring, optional emotional wellbeing card after birth. */
 @Entity
-@Table(name = "medical_safety_wb1_responses", schema = "momna")
+@Table(name = "medical_safety_wb1_responses")
 public class MedicalSafetyWb1ResponseEntity {
     @Id
     @Column(name = "user_id", nullable = false)

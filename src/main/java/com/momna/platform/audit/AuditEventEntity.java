@@ -8,7 +8,7 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 @Entity
-@Table(name = "audit_events", schema = "momna")
+@Table(name = "audit_events")
 public class AuditEventEntity {
     @Id
     @Column(name = "event_id")

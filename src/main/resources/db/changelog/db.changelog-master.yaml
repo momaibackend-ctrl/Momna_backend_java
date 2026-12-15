@@ -1,272 +1,416 @@
+# Every SQL file under db/liquibase/sql is listed here exactly once, in version order, each as its own
+# changeset (LiquibaseMigrationInventoryTest checks it). Never edit an applied file: add the next V<nnnnn> (five digits).
+# Files name no schema: objects go to the connection's schema, DATABASE_SCHEMA (default momna), which
+# DatabaseSchemaConfiguration creates before Liquibase runs (Liquibase keeps its own tables there too).
+# logicalFilePath keeps each changeset's identity independent of how the changelog is located.
 databaseChangeLog:
   - changeSet:
-      id: momna-legacy-schema-v1-v30
-      author: migration
+      id: V00001__platform_jobs
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V1__create_momna_schema.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V2__platform_jobs.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V3__platform_object_metadata.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V4__identity_profile_core.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V5__lifecycle_core.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V6__contract_gate_remediation.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V7__canonical_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V8__unified_timeline_event_signal.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V9__universal_flow_engine.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V10__context_platform.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V11__content_platform.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V12__notification_platform.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V13__data_lifecycle.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V14__observability_audit.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V15__config_feature_flags.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V16__flow_runtime_indexes.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V17__lifecycle_router_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V18__planning_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V19__postpartum_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V20__menarche_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V21__perimenopause_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V22__menopause_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V23__cycle_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V24__pregnancy_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V25__postpartum_any_match_field_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V26__structured_canonical_field_types.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V27__extensible_canonical_context_registry.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V28__auth_session_security.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V29__billing_subscriptions_entitlements.sql
-            relativeToChangelogFile: false
-            splitStatements: true
-            stripComments: false
-        - sqlFile:
-            path: db/liquibase/sql/V30__checkin_persistence.sql
+            path: db/liquibase/sql/V00001__platform_jobs.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-my-day-durable-v31
-      author: migration
+      id: V00002__platform_object_metadata
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V31__my_day_durable.sql
+            path: db/liquibase/sql/V00002__platform_object_metadata.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-my-day-drop-shared-generation-cache-v32
-      author: migration
+      id: V00003__identity_profile_core
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V32__my_day_drop_shared_generation_cache.sql
+            path: db/liquibase/sql/V00003__identity_profile_core.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-postpartum-feeding-codes-v33
-      author: migration
+      id: V00004__lifecycle_core
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V33__postpartum_feeding_codes.sql
+            path: db/liquibase/sql/V00004__lifecycle_core.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-feeding-breast-milk-now-options-v34
-      author: migration
+      id: V00005__contract_gate_remediation
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V34__feeding_breast_milk_now_options.sql
+            path: db/liquibase/sql/V00005__contract_gate_remediation.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-medical-safety-routes-v35
-      author: migration
+      id: V00006__canonical_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V35__medical_safety_routes.sql
+            path: db/liquibase/sql/V00006__canonical_field_registry.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-medical-safety-global-entries-v36
-      author: migration
+      id: V00007__universal_flow_engine
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V36__medical_safety_global_entries.sql
+            path: db/liquibase/sql/V00007__universal_flow_engine.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-onboarding-behavior-choices-v37
-      author: migration
+      id: V00008__context_platform
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V37__onboarding_behavior_choices.sql
+            path: db/liquibase/sql/V00008__context_platform.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-onboarding-exclusive-options-v38
-      author: migration
+      id: V00009__content_platform
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V38__onboarding_exclusive_options.sql
+            path: db/liquibase/sql/V00009__content_platform.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-postpartum-time-since-birth-ranges-v39
-      author: migration
+      id: V00010__notification_platform
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V39__postpartum_time_since_birth_ranges.sql
+            path: db/liquibase/sql/V00010__notification_platform.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-my-day-template-cache-and-ai-cost-ledger-v40
-      author: migration
+      id: V00011__data_lifecycle
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V40__my_day_template_cache_and_ai_cost_ledger.sql
+            path: db/liquibase/sql/V00011__data_lifecycle.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-postpartum-time-since-birth-months-v41
-      author: migration
+      id: V00012__observability_audit
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V41__postpartum_time_since_birth_months.sql
+            path: db/liquibase/sql/V00012__observability_audit.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-profile-birth-year-v42
-      author: migration
+      id: V00013__config_feature_flags
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V42__profile_birth_year.sql
+            path: db/liquibase/sql/V00013__config_feature_flags.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
   - changeSet:
-      id: momna-my-day-today-brief-v43
-      author: migration
+      id: V00014__flow_runtime_indexes
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
       changes:
         - sqlFile:
-            path: db/liquibase/sql/V43__my_day_today_brief.sql
+            path: db/liquibase/sql/V00014__flow_runtime_indexes.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00015__lifecycle_router_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00015__lifecycle_router_field_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00016__planning_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00016__planning_field_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00017__postpartum_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00017__postpartum_field_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00018__menarche_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00018__menarche_field_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00019__perimenopause_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00019__perimenopause_field_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00020__menopause_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00020__menopause_field_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00021__cycle_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00021__cycle_field_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00022__pregnancy_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00022__pregnancy_field_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00023__postpartum_any_match_field_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00023__postpartum_any_match_field_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00024__structured_canonical_field_types
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00024__structured_canonical_field_types.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00025__extensible_canonical_context_registry
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00025__extensible_canonical_context_registry.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00026__auth_session_security
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00026__auth_session_security.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00027__billing_subscriptions_entitlements
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00027__billing_subscriptions_entitlements.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00028__checkin_persistence
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00028__checkin_persistence.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00029__my_day_durable
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00029__my_day_durable.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00030__my_day_drop_shared_generation_cache
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00030__my_day_drop_shared_generation_cache.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00031__postpartum_feeding_codes
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00031__postpartum_feeding_codes.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00032__feeding_breast_milk_now_options
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00032__feeding_breast_milk_now_options.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00033__medical_safety_routes
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00033__medical_safety_routes.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00034__medical_safety_global_entries
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00034__medical_safety_global_entries.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00035__onboarding_behavior_choices
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00035__onboarding_behavior_choices.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00036__onboarding_exclusive_options
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00036__onboarding_exclusive_options.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00037__postpartum_time_since_birth_ranges
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00037__postpartum_time_since_birth_ranges.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00038__my_day_template_cache_and_ai_cost_ledger
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00038__my_day_template_cache_and_ai_cost_ledger.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00039__postpartum_time_since_birth_months
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00039__postpartum_time_since_birth_months.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00040__profile_birth_year
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00040__profile_birth_year.sql
+            relativeToChangelogFile: false
+            splitStatements: true
+            stripComments: false
+  - changeSet:
+      id: V00041__my_day_today_brief
+      author: momna
+      logicalFilePath: db/changelog/db.changelog-master.yaml
+      changes:
+        - sqlFile:
+            path: db/liquibase/sql/V00041__my_day_today_brief.sql
             relativeToChangelogFile: false
             splitStatements: true
             stripComments: false
